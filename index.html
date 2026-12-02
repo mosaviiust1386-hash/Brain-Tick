@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#B9DDF5">
+  <title>Brain Tick | Wake. Think. Grow. — بیدار شو، فکر کن، رشد کن</title>
+  
+<!-- PWA Configuration -->
+<link rel="manifest" href="./manifest.json">
+
+<meta name="description" content="Brain Tick؛ اپلیکیشن هوشمند بیدارباش و تقویت ذهن با بازی‌های فکری و تمرین حافظه.">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brain Tick">
+
+<link rel="apple-touch-icon" href="./icon-192.png">
+  <!-- جلوگیری از چشمک‌زدن تم هنگام بارگذاری اولیه -->
+  <script>
+    (function() {
+      try {
+        const savedTheme = localStorage.getItem('braintick_v1_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <style>
+    /* ==========================================================================
+       ۱. متغیرهای طراحی و سیستم رنگ پاستیلی (Light & Dark Mode)
+       ========================================================================== */
+    :root {
+      --primary: #B9DDF5;
+      --primary-dark: #7BB7E2;
+      --primary-soft: rgba(185, 221, 245, 0.25);
+      --secondary: #F8E7A9;
+      --secondary-dark: #E2C665;
+      --accent: #F5C9D8;
+      --accent-dark: #E49AB3;
+      --orange: #F7C49F;
+      --green: #C8E8B0;
+      --gold: #E9D7A4;
+      --success: #79B98A;
+      --success-bg: rgba(121, 185, 138, 0.18);
+      --warning: #E7A16F;
+      --warning-bg: rgba(231, 161, 111, 0.18);
+      --danger: #E07A7A;
+      --danger-bg: rgba(224, 122, 122, 0.18);
+
+      --bg-main: #F8FBFE;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #F1F6FA;
+      --bg-input: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --text-on-pastel: #1E293B;
+      --border-color: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.04);
+      --shadow-md: 0 8px 24px rgba(30, 41, 59, 0.07);
+      --shadow-lg: 0 16px 36px rgba(30, 41, 59, 0.12);
+
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+
+      --nav-height: 72px;
+      --header-height: 68px;
+      --sidebar-width: 260px;
+      --transition: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #202A3A;
+      --bg-card: #283448;
+      --bg-elevated: #313F56;
+      --bg-input: #1C2533;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-on-pastel: #1A2230;
+      --border-color: #3B4A63;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.4);
+      --primary-soft: rgba(185, 221, 245, 0.14);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
+       ۲. ریست پایه و تایپوگرافی فارسی
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: Tahoma, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      transition: transform var(--transition), background-color var(--transition), box-shadow var(--transition);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary-dark);
+      outline-offset: 2px;
+    }
+
+    .ltr-num {
+      direction: ltr;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       ۳. ساختار چیدمان واکنش‌گرا (Mobile First -> Tablet -> Desktop)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* نوار کناری دسکتاپ */
+    .sidebar {
+      display: none;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding-bottom: calc(var(--nav-height) + 20px);
+    }
+
+    /* هدر بالا */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-height);
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-pill.coin {
+      background: rgba(248, 231, 169, 0.35);
+      border-color: var(--secondary-dark);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-full);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .icon-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    /* محتوای اصلی */
+    .content-area {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ناوبری پایین موبایل (۵ بخشی) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      z-index: 45;
+      height: var(--nav-height);
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 4px 4px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 4px 2px;
+      min-width: 0;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      transition: transform var(--transition);
+    }
+
+    .nav-item.active {
+      color: var(--text-main);
+      font-weight: 700;
+      background: var(--primary-soft);
+    }
+
+    .nav-item.active svg {
+      transform: translateY(-2px);
+      color: var(--primary-dark);
+    }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        width: var(--sidebar-width);
+        background: var(--bg-card);
+        border-left: 1px solid var(--border-color);
+        padding: 20px 14px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        flex-shrink: 0;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 24px;
+        flex: 1;
+      }
+
+      .sidebar-btn {
+        justify-content: flex-start;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--text-muted);
+        border-radius: var(--radius-md);
+      }
+
+      .sidebar-btn:hover {
+        background: var(--bg-elevated);
+        color: var(--text-main);
+      }
+
+      .sidebar-btn.active {
+        background: var(--primary);
+        color: var(--text-on-pastel);
+        font-weight: 700;
+      }
+
+      .bottom-nav {
+        display: none;
+      }
+
+      .main-wrapper {
+        padding-bottom: 32px;
+      }
+
+      .content-area {
+        padding: 24px 32px;
+      }
+    }
+
+    /* ==========================================================================
+       ۴. کارت‌ها، دکمه‌ها، فرم‌ها و اجزای رابط کاربری
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* دکمه‌های عملیاتی */
+    .btn {
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--text-on-pastel);
+      box-shadow: 0 4px 12px rgba(123, 183, 226, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--text-on-pastel);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--text-on-pastel);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* فرم‌ها */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      transition: border-color var(--transition);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-dark);
+    }
+
+    .form-control.invalid {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* بج‌ها و وضعیت‌ها */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-primary { background: var(--primary); color: var(--text-on-pastel); }
+    .badge-secondary { background: var(--secondary); color: var(--text-on-pastel); }
+    .badge-accent { background: var(--accent); color: var(--text-on-pastel); }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    /* نوار پیشرفت */
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, var(--primary-dark), var(--success));
+      transition: width 0.4s ease;
+    }
+
+    /* ==========================================================================
+       ۵. حیوان خانگی زنده و انیمیشن‌های ظریف
+       ========================================================================== */
+    @keyframes petFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.02); }
+    }
+
+    @keyframes petHappyJump {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      30% { transform: translateY(-14px) rotate(-4deg); }
+      60% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    @keyframes petShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @keyframes alarmRingPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 201, 216, 0.7); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(245, 201, 216, 0); }
+    }
+
+    .pet-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at center, var(--primary-soft) 0%, transparent 72%);
+    }
+
+    .pet-avatar-box {
+      width: 150px;
+      height: 150px;
+      animation: petFloat 3.4s ease-in-out infinite;
+    }
+
+    .pet-avatar-box.mood-excited {
+      animation: petHappyJump 0.7s ease-in-out 2;
+    }
+
+    .pet-avatar-box.mood-sad {
+      animation: petShake 0.5s ease-in-out;
+    }
+
+    /* ==========================================================================
+       ۶. ساعت دیجیتال، زنگ‌ها و روزهای هفته
+       ========================================================================== */
+    .hero-clock {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: var(--text-on-pastel);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+    }
+
+    .clock-time {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .days-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .day-chip {
+      min-width: 38px;
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+    }
+
+    .day-chip.selected {
+      background: var(--primary);
+      color: var(--text-on-pastel);
+      border-color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* کلید تغییر وضعیت (Switch) */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border-color);
+      transition: .3s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      right: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--success);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(-22px);
+    }
+
+    /* ==========================================================================
+       ۷. مودال‌ها، Onboarding و صفحه زنگ بیدارباش تمام‌صفحه
+       ========================================================================== */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* صفحه زنگ فعال غیرقابل بستن بدون حل چالش */
+    .ringing-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+
+    .ringing-banner {
+      width: 100%;
+      max-width: 540px;
+      background: linear-gradient(135deg, var(--accent), var(--orange));
+      color: var(--text-on-pastel);
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      margin-bottom: 16px;
+      animation: alarmRingPulse 1.5s infinite;
+    }
+
+    /* شبکه انتخاب ۱۲ حیوان */
+    .pet-select-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .pet-select-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .pet-choice-card {
+      flex-direction: column;
+      padding: 10px 6px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      text-align: center;
+    }
+
+    .pet-choice-card.selected {
+      border-color: var(--primary-dark);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    /* شبکه بازی‌ها */
+    .game-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .game-option-btn {
+      padding: 14px 10px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 15px;
+      min-height: 54px;
+    }
+
+    .game-option-btn:hover {
+      border-color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 280px;
+      margin: 14px auto;
+    }
+
+    .puzzle-tile {
+      aspect-ratio: 1;
+      font-size: 20px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: var(--text-on-pastel);
+      border: 2px solid var(--primary-dark);
+    }
+
+    .puzzle-tile.empty {
+      background: var(--bg-elevated);
+      border: 2px dashed var(--border-color);
+      cursor: default;
+    }
+
+    /* پیام‌های Toast زنده */
+    .toast-container {
+      position: fixed;
+      top: 78px;
+      left: 16px;
+      right: 16px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      max-width: 440px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border-right: 5px solid var(--primary-dark);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toast.success { border-right-color: var(--success); }
+    .toast.warning { border-right-color: var(--warning); }
+    .toast.danger { border-right-color: var(--danger); }
+
+    /* حالت خالی */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+    }
+
+    /* تنظیمات چاپ */
+    @media print {
+      .sidebar, .bottom-nav, .top-header, .no-print {
+        display: none !important;
+      }
+      .main-wrapper {
+        padding: 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- منطقه پیام‌های زنده برای دسترس‌پذیری -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- پوسته اصلی برنامه -->
+  <div class="app-shell">
+    <!-- نوار کناری دسکتاپ -->
+    <aside class="sidebar" aria-label="منوی اصلی دسکتاپ">
+      <div class="brand-box">
+        <div id="sidebarLogo" class="brand-logo"></div>
+        <div class="brand-titles">
+          <span class="brand-name">Brain Tick</span>
+          <span class="brand-sub">Wake. Think. Grow.</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="desktopNav">
+        <button type="button" class="sidebar-btn active" data-route="home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>خانه و داشبورد</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-route="alarms">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+          <span>ساعت من</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-route="pet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span>حیوان من و کمد</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-route="games">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+          <span>بازی‌های ذهنی</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-route="progress">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>پیشرفت، جوایز و گزارش</span>
+        </button>
+        <button type="button" class="sidebar-btn" data-route="settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>تنظیمات و پشتیبان</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- بخش اصلی صفحه -->
+    <div class="main-wrapper">
+      <header class="top-header">
+        <div class="brand-box">
+          <div id="headerLogo" class="brand-logo"></div>
+          <div class="brand-titles">
+            <span class="brand-name">Brain Tick | Wake. Think. Grow.</span>
+            <span class="brand-sub" id="headerGreeting">بیدار شو، فکر کن، رشد کن</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="stat-pill coin" title="موجودی سکه">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#E2C665" stroke="#9A7B1C" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+            <span id="headerCoins">۰</span>
+          </div>
+          <div class="stat-pill" title="سطح ذهنی">
+            <span>سطح</span>
+            <span id="headerLevel">۱</span>
+          </div>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="تغییر حالت روشن و تاریک">
+            <svg id="themeIconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="openSettingsHeaderBtn" aria-label="تنظیمات برنامه">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- محتوای داینامیک صفحات -->
+      <main id="mainContent" class="content-area" tabindex="-1"></main>
+    </div>
+
+    <!-- ناوبری پایین موبایل (۵ بخشی طبق مشخصات) -->
+    <nav class="bottom-nav" id="mobileNav" aria-label="ناوبری پایین موبایل">
+      <button type="button" class="nav-item active" data-route="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>خانه</span>
+      </button>
+      <button type="button" class="nav-item" data-route="alarms">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+        <span>ساعت من</span>
+      </button>
+      <button type="button" class="nav-item" data-route="pet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>حیوان من</span>
+      </button>
+      <button type="button" class="nav-item" data-route="games">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+        <span>بازی‌ها</span>
+      </button>
+      <button type="button" class="nav-item" data-route="progress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>پیشرفت</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- مودال خوش‌آمدگویی و انتخاب اولیه حیوان (Onboarding) -->
+  <div id="onboardingModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <div class="modal-box">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div id="onboardLogo" style="width:64px; height:64px; margin:0 auto 8px;"></div>
+        <h2 id="onboardTitle" style="font-size:19px;">خوش آمدید به Brain Tick</h2>
+        <p style="font-size:13px; color:var(--text-muted);">بیدار شو، فکر کن، رشد کن! همراه هوشمند خود را انتخاب کنید.</p>
+      </div>
+
+      <form id="onboardingForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="obUserName">نام یا نام مستعار شما (اختیاری)</label>
+          <input type="text" id="obUserName" class="form-control" maxlength="25" placeholder="مثلاً: سارا یا امیر">
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">انتخاب حیوان خانگی از میان ۱۲ شخصیت اختصاصی (اجباری)</span>
+          <div id="obPetGrid" class="pet-select-grid" role="radiogroup" aria-label="انتخاب حیوان خانگی"></div>
+          <span id="obPetError" class="error-text hidden"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="obPetName">نام حیوان خانگی (اجباری، ۲ تا ۱۵ حرف)</label>
+          <input type="text" id="obPetName" class="form-control" maxlength="15" placeholder="مثلاً: فندق، برفی، پسته">
+          <span id="obNameError" class="error-text hidden"></span>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">انتخاب رنگ پاستیلی زمینه و ظاهر اولیه</span>
+          <div id="obColorGrid" style="display:flex; gap:10px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="obFirstAlarm">تنظیم اولین زنگ صبحگاهی (اختیاری)</label>
+          <input type="time" id="obFirstAlarm" class="form-control ltr-num" value="07:30">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">
+          شروع ماجراجویی در Brain Tick
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال افزودن / ویرایش زنگ -->
+  <div id="alarmModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alarmModalTitle">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 id="alarmModalTitle" class="card-title">تنظیم زنگ بیدارباش</h3>
+        <button type="button" class="icon-btn" id="closeAlarmModalBtn" aria-label="بستن پنجره زنگ">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="alarmForm" novalidate>
+        <input type="hidden" id="alarmEditId">
+        <div class="form-group">
+          <label class="form-label" for="alarmTimeInput">ساعت بیدارباش</label>
+          <input type="time" id="alarmTimeInput" class="form-control ltr-num" style="font-size:22px; text-align:center;" required>
+          <span id="alarmTimeError" class="error-text hidden"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="alarmTitleInput">عنوان زنگ</label>
+          <input type="text" id="alarmTitleInput" class="form-control" maxlength="30" placeholder="مثلاً: بیدار شدن برای دانشگاه">
+          <span id="alarmTitleError" class="error-text hidden"></span>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">روزهای تکرار</span>
+          <div class="days-selector" id="alarmDaysSelector"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="alarmDifficultySelect">درجه سختی چالش</label>
+            <select id="alarmDifficultySelect" class="form-control">
+              <option value="easy">آسان (شروع ملایم)</option>
+              <option value="medium" selected>متوسط (استاندارد)</option>
+              <option value="hard">سخت (تمرکز بالا)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="alarmCategorySelect">دسته بازی بیدارباش</label>
+            <select id="alarmCategorySelect" class="form-control">
+              <option value="random" selected>تصادفی هوشمند (پیشنهادی)</option>
+              <option value="math">ریاضی سریع</option>
+              <option value="logic">منطق و الگوها</option>
+              <option value="memory">حافظه تصویری</option>
+              <option value="focus">تمرکز و تشخیص تفاوت</option>
+              <option value="sequence">ترتیب رنگ‌ها و اشیا</option>
+              <option value="puzzle">پازل لغزشی</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">ذخیره زنگ</button>
+          <button type="button" class="btn btn-outline" id="cancelAlarmModalBtn">انصراف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال تأیید اختصاصی (جایگزین confirm) -->
+  <div id="confirmModal" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box" style="max-width:400px;">
+      <h3 id="confirmTitle" class="card-title" style="margin-bottom:10px;">تأیید عملیات</h3>
+      <p id="confirmMessage" style="font-size:14px; color:var(--text-muted); margin-bottom:18px;"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" id="confirmCancelBtn">انصراف</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">بله، انجام شود</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- صفحه تمام‌صفحه زنگ فعال (فقط با پاسخ صحیح خاموش می‌شود) -->
+  <div id="ringingOverlay" class="ringing-screen hidden" role="alertdialog" aria-modal="true" aria-labelledby="ringingAlarmTitle">
+    <div class="ringing-banner">
+      <div style="font-size:13px; font-weight:700;">زنگ بیدارباش فعال است!</div>
+      <div id="ringingClockDisplay" class="clock-time ltr-num" style="margin:6px 0;">07:30</div>
+      <div id="ringingAlarmTitle" style="font-size:15px; font-weight:700;">بیدار شو، فکر کن، رشد کن</div>
+      <div style="font-size:12px; margin-top:4px;">برای خاموش کردن صدا، چالش زیر را با دقت حل کنید.</div>
+    </div>
+
+    <div class="card" style="width:100%; max-width:540px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <span class="badge badge-primary" id="ringingCategoryBadge">چالش ذهنی</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div id="ringingPetMini" style="width:44px; height:44px;"></div>
+          <span style="font-size:12px; font-weight:700;" id="ringingPetStatus">منتظر پاسخ شما...</span>
+        </div>
+      </div>
+
+      <!-- محل رندر چالش واقعی هنگام زنگ -->
+      <div id="ringingGameContainer"></div>
+
+      <div id="ringingFeedback" style="margin-top:12px; text-align:center; font-weight:700; font-size:14px;" aria-live="assertive"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      /* ========================================================================
+         ۱. ابزارهای کمکی فارسی، اعداد، تاریخ شمسی و امنیت
+         ======================================================================== */
+      const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+      function toFaNum(val) {
+        if (val === null || val === undefined) return '';
+        return String(val).replace(/\d/g, d => FA_DIGITS[Number(d)]);
+      }
+
+      function normalizePersian(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/ي/g, 'ی')
+          .replace(/ك/g, 'ک')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .toLowerCase();
+      }
+
+      // تبدیل دقیق تاریخ میلادی به شمسی (جلالی)
+      function toJalali(dateInput) {
+        const d = dateInput ? new Date(dateInput) : new Date();
+        let gy = d.getFullYear();
+        const gm = d.getMonth() + 1;
+        const gd = d.getDate();
+        const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        let gy2 = (gm > 2) ? (gy + 1) : gy;
+        let days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+        let jy = -1595 + (33 * Math.floor(days / 12053));
+        days %= 12053;
+        jy += 4 * Math.floor(days / 1461);
+        days %= 1461;
+        if (days > 365) {
+          jy += Math.floor((days - 1) / 365);
+          days = (days - 1) % 365;
+        }
+        const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+        const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+        const months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+        const weekDays = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+        return {
+          year: jy,
+          month: jm,
+          day: jd,
+          monthName: months[jm - 1],
+          weekDay: weekDays[d.getDay()],
+          formatted: `${weekDays[d.getDay()]} ${toFaNum(jd)} ${months[jm - 1]} ${toFaNum(jy)}`,
+          short: `${toFaNum(jy)}/${toFaNum(String(jm).padStart(2, '0'))}/${toFaNum(String(jd).padStart(2, '0'))}`
+        };
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(span);
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-8px)';
+          setTimeout(() => toast.remove(), 250);
+        }, 3500);
+      }
+
+      function askConfirm(title, message) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById('confirmModal');
+          document.getElementById('confirmTitle').textContent = title;
+          document.getElementById('confirmMessage').textContent = message;
+          modal.classList.remove('hidden');
+
+          const cleanup = (result) => {
+            modal.classList.add('hidden');
+            okBtn.removeEventListener('click', onOk);
+            cancelBtn.removeEventListener('click', onCancel);
+            resolve(result);
+          };
+          const onOk = () => cleanup(true);
+          const onCancel = () => cleanup(false);
+
+          const okBtn = document.getElementById('confirmOkBtn');
+          const cancelBtn = document.getElementById('confirmCancelBtn');
+          okBtn.addEventListener('click', onOk);
+          cancelBtn.addEventListener('click', onCancel);
+        });
+      }
+
+      /* ========================================================================
+         ۲. موتور صوتی آفلاین (Web Audio API) برای زنگ بیدارباش و افکت‌های بازی
+         ======================================================================== */
+      const SoundEngine = {
+        ctx: null,
+        alarmInterval: null,
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        playTone(freq, duration = 0.25, type = 'sine', vol = 0.22) {
+          if (!AppState.settings.soundEnabled) return;
+          try {
+            this.ensureContext();
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+          } catch (e) {}
+        },
+
+        playSuccess() {
+          this.playTone(523.25, 0.16, 'triangle', 0.2);
+          setTimeout(() => this.playTone(659.25, 0.16, 'triangle', 0.2), 120);
+          setTimeout(() => this.playTone(783.99, 0.28, 'triangle', 0.25), 240);
+        },
+
+        playError() {
+          this.playTone(220, 0.2, 'sawtooth', 0.15);
+          setTimeout(() => this.playTone(180, 0.25, 'sawtooth', 0.15), 160);
+        },
+
+        startAlarmLoop() {
+          this.stopAlarmLoop();
+          const ringPattern = () => {
+            this.playTone(880, 0.18, 'sine', 0.32);
+            setTimeout(() => this.playTone(1046.5, 0.18, 'sine', 0.32), 200);
+            setTimeout(() => this.playTone(880, 0.18, 'sine', 0.32), 400);
+            setTimeout(() => this.playTone(1174.6, 0.32, 'triangle', 0.35), 600);
+          };
+          ringPattern();
+          this.alarmInterval = setInterval(ringPattern, 1600);
+        },
+
+        stopAlarmLoop() {
+          if (this.alarmInterval) {
+            clearInterval(this.alarmInterval);
+            this.alarmInterval = null;
+          }
+        }
+      };
+
+      /* ========================================================================
+         ۳. آیکون برند و ۱۲ شخصیت اختصاصی حیوانات خانگی (سبک کارتونی دوبعدی پاستیلی)
+         ======================================================================== */
+      function getBrandLogoSVG() {
+        return `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+          <defs>
+            <linearGradient id="btGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#B9DDF5"/>
+              <stop offset="100%" stop-color="#F8E7A9"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="34" r="24" fill="url(#btGrad)" stroke="#7BB7E2" stroke-width="3"/>
+          <path d="M13 15 L21 9" stroke="#E9D7A4" stroke-width="5" stroke-linecap="round"/>
+          <path d="M51 15 L43 9" stroke="#E9D7A4" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="32" cy="34" r="18" fill="#FFFFFF" opacity="0.88"/>
+          <!-- نماد مغز مینیمال در مرکز ساعت -->
+          <path d="M26 30c-2.5 0-4 2-4 4.2 0 2 1.3 3.6 3.2 4 .4 2 2.2 3.3 4.3 3.3h1.5V27.5c-2.5 0-4.2 1-5 2.5zm12 0c2.5 0 4 2 4 4.2 0 2-1.3 3.6-3.2 4-.4 2-2.2 3.3-4.3 3.3H33V27.5c2.5 0 4.2 1 5 2.5z" fill="#F5C9D8" stroke="#7BB7E2" stroke-width="1.6"/>
+          <!-- جوانه رشد -->
+          <path d="M32 27v-5m0 0c-2-2-5-1.5-5 1 2.5 1 5 0 5-1zm0 0c2-2 5-1.5 5 1-2.5 1-5 0-5-1z" stroke="#79B98A" stroke-width="2" fill="#C8E8B0" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      // دقیقاً ۱۲ شخصیت مرجع با فرم‌های گرد، چشم‌های درشت و پالت پاستیلی
+      const PET_SPECIES = [
+        { id: 'cat', name: 'گربه ابری', body: '#F8E7A9', ear: '#F5C9D8', cheek: '#F5C9D8' },
+        { id: 'bunny', name: 'خرگوش پنبه‌ای', body: '#FFFFFF', ear: '#F5C9D8', cheek: '#F5C9D8' },
+        { id: 'bear', name: 'خرس عسلی', body: '#F7C49F', ear: '#E9D7A4', cheek: '#F5C9D8' },
+        { id: 'fox', name: 'روباه نارنجی', body: '#F7C49F', ear: '#FFE8D6', cheek: '#F5C9D8' },
+        { id: 'panda', name: 'پاندای مهربان', body: '#F8FBFE', ear: '#475569', cheek: '#F5C9D8' },
+        { id: 'owl', name: 'جغد دانا', body: '#B9DDF5', ear: '#E9D7A4', cheek: '#F8E7A9' },
+        { id: 'puppy', name: 'هاپوی بازیگوش', body: '#E9D7A4', ear: '#C8A97E', cheek: '#F5C9D8' },
+        { id: 'koala', name: 'کوالای خوابالو', body: '#CBD5E1', ear: '#F5C9D8', cheek: '#F5C9D8' },
+        { id: 'penguin', name: 'پنگوئن قطبی', body: '#B9DDF5', ear: '#F8E7A9', cheek: '#F5C9D8' },
+        { id: 'frog', name: 'قورباغه سبزک', body: '#C8E8B0', ear: '#9AD17B', cheek: '#F5C9D8' },
+        { id: 'chick', name: 'جوجه طلایی', body: '#F8E7A9', ear: '#F7C49F', cheek: '#F5C9D8' },
+        { id: 'hamster', name: 'همستر لپ‌گلی', body: '#F5C9D8', ear: '#F8E7A9', cheek: '#F7C49F' }
+      ];
+
+      const PASTEL_COLORS = [
+        { id: 'sky', name: 'آبی آسمانی', hex: '#B9DDF5' },
+        { id: 'lemon', name: 'زرد لیمویی', hex: '#F8E7A9' },
+        { id: 'rose', name: 'صورتی گلبرگ', hex: '#F5C9D8' },
+        { id: 'mint', name: 'سبز نعنایی', hex: '#C8E8B0' },
+        { id: 'peach', name: 'هلویی ملایم', hex: '#F7C49F' },
+        { id: 'gold', name: 'طلایی پاستیلی', hex: '#E9D7A4' }
+      ];
+
+      const SHOP_ITEMS = [
+        { id: 'crown', name: 'تاج طلایی دانایی', slot: 'head', price: 60, season: 'همیشگی' },
+        { id: 'wizard_hat', name: 'کلاه جادوگر ذهن', slot: 'head', price: 90, season: 'فانتزی' },
+        { id: 'flower_pin', name: 'گل سر بهاری', slot: 'head', price: 45, season: 'بهار' },
+        { id: 'winter_beanie', name: 'کلاه بافتنی زمستانی', slot: 'head', price: 75, season: 'زمستان' },
+        { id: 'bowtie', name: 'پاپیون آبی شیک', slot: 'neck', price: 50, season: 'همیشگی' },
+        { id: 'scarf', name: 'شال‌گردن پاستیلی', slot: 'neck', price: 70, season: 'پاییز' },
+        { id: 'star_glasses', name: 'عینک تمرکز هوشمند', slot: 'face', price: 85, season: 'همیشگی' },
+        { id: 'medal', name: 'مدال قهرمان سحرخیز', slot: 'neck', price: 120, season: 'ویژه' }
+      ];
+
+      function renderPetSVG(speciesId, options = {}) {
+        const sp = PET_SPECIES.find(s => s.id === speciesId) || PET_SPECIES[0];
+        const mood = options.mood || 'happy'; // happy, excited, sad, sleepy, surprised
+        const bgColor = options.bgColor || '#B9DDF5';
+        const equipped = options.equipped || {};
+
+        // گوش‌های اختصاصی بر اساس گونه
+        let earsSVG = '';
+        if (sp.id === 'bunny') {
+          earsSVG = `
+            <ellipse cx="42" cy="24" rx="8" ry="20" fill="${sp.body}" stroke="#64748B" stroke-width="2"/>
+            <ellipse cx="42" cy="24" rx="4" ry="14" fill="${sp.ear}"/>
+            <ellipse cx="78" cy="24" rx="8" ry="20" fill="${sp.body}" stroke="#64748B" stroke-width="2"/>
+            <ellipse cx="78" cy="24" rx="4" ry="14" fill="${sp.ear}"/>`;
+        } else if (sp.id === 'bear' || sp.id === 'panda' || sp.id === 'koala' || sp.id === 'hamster') {
+          earsSVG = `
+            <circle cx="34" cy="34" r="12" fill="${sp.ear}" stroke="#64748B" stroke-width="2"/>
+            <circle cx="86" cy="34" r="12" fill="${sp.ear}" stroke="#64748B" stroke-width="2"/>`;
+        } else if (sp.id === 'puppy') {
+          earsSVG = `
+            <ellipse cx="26" cy="54" rx="9" ry="18" transform="rotate(18 26 54)" fill="${sp.ear}" stroke="#64748B" stroke-width="2"/>
+            <ellipse cx="94" cy="54" rx="9" ry="18" transform="rotate(-18 94 54)" fill="${sp.ear}" stroke="#64748B" stroke-width="2"/>`;
+        } else if (sp.id === 'frog') {
+          earsSVG = `
+            <circle cx="42" cy="34" r="11" fill="${sp.body}" stroke="#64748B" stroke-width="2"/>
+            <circle cx="78" cy="34" r="11" fill="${sp.body}" stroke="#64748B" stroke-width="2"/>`;
+        } else {
+          earsSVG = `
+            <polygon points="28,46 34,20 52,36" fill="${sp.body}" stroke="#64748B" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="33,42 36,26 47,36" fill="${sp.ear}"/>
+            <polygon points="92,46 86,20 68,36" fill="${sp.body}" stroke="#64748B" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="87,42 84,26 73,36" fill="${sp.ear}"/>`;
+        }
+
+        // چشم‌ها و حالت چهره
+        let eyesSVG = '';
+        let mouthSVG = '';
+        if (mood === 'sleepy') {
+          eyesSVG = `
+            <path d="M40 58 Q46 63 52 58" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M68 58 Q74 63 80 58" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+          mouthSVG = `<circle cx="60" cy="72" r="4" fill="#E49AB3"/>`;
+        } else if (mood === 'sad') {
+          eyesSVG = `
+            <circle cx="46" cy="58" r="6.5" fill="#1E293B"/>
+            <circle cx="44" cy="56" r="2" fill="#FFFFFF"/>
+            <circle cx="74" cy="58" r="6.5" fill="#1E293B"/>
+            <circle cx="72" cy="56" r="2" fill="#FFFFFF"/>
+            <path d="M39 49 L51 52" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M81 49 L69 52" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>`;
+          mouthSVG = `<path d="M52 75 Q60 68 68 75" stroke="#1E293B" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+        } else if (mood === 'surprised') {
+          eyesSVG = `
+            <circle cx="46" cy="56" r="8" fill="#1E293B"/>
+            <circle cx="43" cy="53" r="3" fill="#FFFFFF"/>
+            <circle cx="74" cy="56" r="8" fill="#1E293B"/>
+            <circle cx="71" cy="53" r="3" fill="#FFFFFF"/>`;
+          mouthSVG = `<ellipse cx="60" cy="73" rx="5" ry="7" fill="#E49AB3" stroke="#1E293B" stroke-width="2"/>`;
+        } else if (mood === 'excited') {
+          eyesSVG = `
+            <path d="M40 58 L46 51 L52 58" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M68 58 L74 51 L80 58" stroke="#1E293B" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+          mouthSVG = `<path d="M50 68 Q60 82 70 68 Z" fill="#E49AB3" stroke="#1E293B" stroke-width="2"/>`;
+        } else {
+          // happy پیش‌فرض
+          eyesSVG = `
+            <circle cx="46" cy="56" r="7.5" fill="#1E293B"/>
+            <circle cx="43.5" cy="53.5" r="2.8" fill="#FFFFFF"/>
+            <circle cx="74" cy="56" r="7.5" fill="#1E293B"/>
+            <circle cx="71.5" cy="53.5" r="2.8" fill="#FFFFFF"/>`;
+          mouthSVG = `<path d="M52 69 Q60 77 68 69" stroke="#1E293B" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+        }
+
+        // لباس‌ها و اکسسوری‌های مجهز شده
+        let headAcc = '';
+        if (equipped.head === 'crown') {
+          headAcc = `<polygon points="44,30 48,16 55,25 60,14 65,25 72,16 76,30" fill="#F8E7A9" stroke="#9A7B1C" stroke-width="2" stroke-linejoin="round"/>`;
+        } else if (equipped.head === 'wizard_hat') {
+          headAcc = `<polygon points="40,32 60,6 80,32" fill="#B9DDF5" stroke="#475569" stroke-width="2"/><ellipse cx="60" cy="32" rx="26" ry="5" fill="#7BB7E2"/>`;
+        } else if (equipped.head === 'flower_pin') {
+          headAcc = `<circle cx="80" cy="34" r="7" fill="#F5C9D8"/><circle cx="80" cy="34" r="3" fill="#F8E7A9"/>`;
+        } else if (equipped.head === 'winter_beanie') {
+          headAcc = `<path d="M38 34 Q60 12 82 34 Z" fill="#F5C9D8" stroke="#64748B" stroke-width="2"/><circle cx="60" cy="14" r="5" fill="#FFFFFF"/>`;
+        }
+
+        let faceAcc = '';
+        if (equipped.face === 'star_glasses') {
+          faceAcc = `<circle cx="46" cy="56" r="11" fill="none" stroke="#7BB7E2" stroke-width="2.5"/><circle cx="74" cy="56" r="11" fill="none" stroke="#7BB7E2" stroke-width="2.5"/><line x1="57" y1="56" x2="63" y2="56" stroke="#7BB7E2" stroke-width="2.5"/>`;
+        }
+
+        let neckAcc = '';
+        if (equipped.neck === 'bowtie') {
+          neckAcc = `<polygon points="48,88 60,94 48,100" fill="#7BB7E2"/><polygon points="72,88 60,94 72,100" fill="#7BB7E2"/><circle cx="60" cy="94" r="3.5" fill="#F8E7A9"/>`;
+        } else if (equipped.neck === 'scarf') {
+          neckAcc = `<rect x="38" y="86" width="44" height="10" rx="5" fill="#F5C9D8" stroke="#64748B" stroke-width="1.5"/><rect x="64" y="92" width="9" height="16" rx="3" fill="#F5C9D8"/>`;
+        } else if (equipped.neck === 'medal') {
+          neckAcc = `<path d="M46 84 L60 96 L74 84" fill="none" stroke="#7BB7E2" stroke-width="3"/><circle cx="60" cy="99" r="7" fill="#F8E7A9" stroke="#9A7B1C" stroke-width="2"/>`;
+        }
+
+        return `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-label="${sp.name}">
+          <circle cx="60" cy="62" r="52" fill="${bgColor}" opacity="0.45"/>
+          ${earsSVG}
+          <!-- سر و بدن گرد و نرم -->
+          <ellipse cx="60" cy="64" rx="36" ry="33" fill="${sp.body}" stroke="#64748B" stroke-width="2.2"/>
+          ${sp.id === 'panda' ? '<ellipse cx="46" cy="56" rx="11" ry="9" fill="#475569"/><ellipse cx="74" cy="56" rx="11" ry="9" fill="#475569"/>' : ''}
+          <!-- گونه‌های پاستیلی -->
+          <ellipse cx="36" cy="66" rx="6" ry="4" fill="${sp.cheek}" opacity="0.75"/>
+          <ellipse cx="84" cy="66" rx="6" ry="4" fill="${sp.cheek}" opacity="0.75"/>
+          ${eyesSVG}
+          <!-- بینی کوچک -->
+          <ellipse cx="60" cy="64" rx="4" ry="3" fill="${sp.id === 'chick' || sp.id === 'owl' || sp.id === 'penguin' ? '#F7C49F' : '#E49AB3'}"/>
+          ${mouthSVG}
+          ${headAcc}
+          ${faceAcc}
+          ${neckAcc}
+        </svg>`;
+      }
+
+      /* ========================================================================
+         ۴. لایه ذخیره‌سازی واقعی در IndexedDB با نسخه و مدیریت خطا
+         ======================================================================== */
+      const DB_NAME = 'BrainTickDB_v1';
+      const DB_VERSION = 1;
+
+      const StorageDB = {
+        db: null,
+
+        init() {
+          return new Promise((resolve) => {
+            if (!window.indexedDB) {
+              resolve(false);
+              return;
+            }
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('appState')) {
+                db.createObjectStore('appState', { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = (e) => {
+              this.db = e.target.result;
+              resolve(true);
+            };
+            req.onerror = () => resolve(false);
+          });
+        },
+
+        async saveState(stateObj) {
+          try {
+            const payload = { key: 'mainData_v1', value: JSON.parse(JSON.stringify(stateObj)) };
+            if (this.db) {
+              await new Promise((resolve, reject) => {
+                const tx = this.db.transaction('appState', 'readwrite');
+                tx.objectStore('appState').put(payload);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+              });
+            }
+            localStorage.setItem('braintick_v1_backup', JSON.stringify(stateObj));
+          } catch (err) {
+            console.error('خطا در ذخیره‌سازی:', err);
+          }
+        },
+
+        async loadState() {
+          try {
+            if (this.db) {
+              const res = await new Promise((resolve) => {
+                const tx = this.db.transaction('appState', 'readonly');
+                const req = tx.objectStore('appState').get('mainData_v1');
+                req.onsuccess = () => resolve(req.result ? req.result.value : null);
+                req.onerror = () => resolve(null);
+              });
+              if (res) return res;
+            }
+            const raw = localStorage.getItem('braintick_v1_backup');
+            return raw ? JSON.parse(raw) : null;
+          } catch (err) {
+            return null;
+          }
+        },
+
+        async clearAll() {
+          try {
+            if (this.db) {
+              await new Promise((resolve) => {
+                const tx = this.db.transaction('appState', 'readwrite');
+                tx.objectStore('appState').clear();
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+              });
+            }
+            localStorage.removeItem('braintick_v1_backup');
+          } catch (e) {}
+        }
+      };
+
+      /* ========================================================================
+         ۵. وضعیت مرکزی برنامه (State) و قوانین واقعی محاسبات
+         ======================================================================== */
+      const DEFAULT_STATE = {
+        onboarded: false,
+        user: {
+          name: ''
+        },
+        pet: {
+          speciesId: 'cat',
+          name: 'فندق',
+          bgColor: '#B9DDF5',
+          xp: 0,
+          level: 1,
+          happiness: 80,
+          energy: 85,
+          mood: 'happy',
+          unlockedItems: ['bowtie'],
+          equipped: { head: '', neck: 'bowtie', face: '' }
+        },
+        stats: {
+          score: 0,
+          coins: 50,
+          totalAttempts: 0,
+          correctAnswers: 0,
+          streakDays: 0,
+          lastActiveDate: '',
+          alarmsCompleted: 0
+        },
+        alarms: [],
+        history: [], // { id, dateISO, category, difficulty, isAlarm, correct, scoreEarned, coinsEarned, durationSec, isSample }
+        settings: {
+          soundEnabled: true,
+          notificationsEnabled: false,
+          theme: 'light'
+        }
+      };
+
+      let AppState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      let currentRoute = 'home';
+      let activeRingingAlarm = null;
+      let lastTriggeredMinute = '';
+
+      // محاسبات واقعی سطح ذهنی، دقت و XP
+      function getMentalLevel(score) {
+        return Math.floor(score / 150) + 1;
+      }
+
+      function getPetLevel(xp) {
+        return Math.floor(xp / 100) + 1;
+      }
+
+      function getAccuracyPercent() {
+        if (AppState.stats.totalAttempts === 0) return 0;
+        return Math.round((AppState.stats.correctAnswers / AppState.stats.totalAttempts) * 100);
+      }
+
+      const ACHIEVEMENTS = [
+        { id: 'first_win', title: 'اولین جرقه ذهنی', desc: 'حل موفقیت‌آمیز اولین چالش فکری', check: s => s.stats.correctAnswers >= 1 },
+        { id: 'early_bird', title: 'سحرخیز هوشمند', desc: 'خاموش کردن زنگ بیدارباش با حل چالش', check: s => s.stats.alarmsCompleted >= 1 },
+        { id: 'sharp_mind', title: 'ذهن تیزبین', desc: 'کسب حداقل ۳۰۰ امتیاز واقعی', check: s => s.stats.score >= 300 },
+        { id: 'pet_lover', title: 'دوست وفادار حیوان', desc: 'رساندن حیوان خانگی به سطح ۲ یا بالاتر', check: s => getPetLevel(s.pet.xp) >= 2 },
+        { id: 'fashionista', title: 'طراح کمد پاستیلی', desc: 'آزاد کردن حداقل ۲ لباس یا اکسسوری', check: s => s.pet.unlockedItems.length >= 2 },
+        { id: 'master_10', title: 'قهرمان ۱۰ چالش', desc: 'پاسخ صحیح به ۱۰ چالش ذهنی', check: s => s.stats.correctAnswers >= 10 }
+      ];
+
+      const MOTIVATIONAL_QUOTES = [
+        'آفرین! مغز شما همین الان یک اتصال عصبی تازه ساخت.',
+        'صبحی که با فکر کردن شروع شود، کل روز را می‌سازد!',
+        'حیوان خانگی شما از هوش و سرعت عمل شما شگفت‌زده شد!',
+        'هر چالش کوچک، یک قدم بزرگ به سوی تمرکز پایدار است.',
+        'عالی بود! شما امروز بر خواب‌آلودگی پیروز شدید.'
+      ];
+
+      /* ========================================================================
+         ۶. موتور تولید ۶ دسته بازی فکری واقعی با پاسخ‌سنجی دقیق
+         ======================================================================== */
+      const GameEngine = {
+        categories: {
+          math: 'ریاضی سریع',
+          logic: 'منطق و الگوها',
+          memory: 'حافظه تصویری',
+          focus: 'تمرکز و تشخیص تفاوت',
+          sequence: 'ترتیب رنگ‌ها و اشیا',
+          puzzle: 'پازل لغزشی'
+        },
+
+        generateChallenge(category = 'random', difficulty = 'medium') {
+          const keys = Object.keys(this.categories);
+          const chosenCat = (category === 'random' || !this.categories[category])
+            ? keys[Math.floor(Math.random() * keys.length)]
+            : category;
+
+          switch (chosenCat) {
+            case 'math': return this.createMath(difficulty);
+            case 'logic': return this.createLogic(difficulty);
+            case 'memory': return this.createMemory(difficulty);
+            case 'focus': return this.createFocus(difficulty);
+            case 'sequence': return this.createSequence(difficulty);
+            case 'puzzle': return this.createPuzzle(difficulty);
+            default: return this.createMath(difficulty);
+          }
+        },
+
+        createMath(diff) {
+          let a, b, op, ans;
+          if (diff === 'easy') {
+            a = Math.floor(Math.random() * 15) + 5;
+            b = Math.floor(Math.random() * 12) + 3;
+            op = '+';
+            ans = a + b;
+          } else if (diff === 'hard') {
+            a = Math.floor(Math.random() * 14) + 7;
+            b = Math.floor(Math.random() * 9) + 4;
+            const c = Math.floor(Math.random() * 15) + 5;
+            op = '× و +';
+            ans = (a * b) + c;
+            const opts = this.makeNumericOptions(ans);
+            return {
+              category: 'math',
+              categoryTitle: this.categories.math,
+              prompt: `حاصل عبارت (${toFaNum(a)} × ${toFaNum(b)}) + ${toFaNum(c)} کدام است؟`,
+              options: opts.map(o => ({ label: toFaNum(o), value: String(o) })),
+              correctValue: String(ans)
+            };
+          } else {
+            a = Math.floor(Math.random() * 25) + 15;
+            b = Math.floor(Math.random() * 14) + 6;
+            if (Math.random() > 0.5) {
+              op = '+';
+              ans = a + b;
+            } else {
+              op = '−';
+              ans = a - b;
+            }
+          }
+          const opts = this.makeNumericOptions(ans);
+          return {
+            category: 'math',
+            categoryTitle: this.categories.math,
+            prompt: `حاصل ${toFaNum(a)} ${op} ${toFaNum(b)} چند می‌شود؟`,
+            options: opts.map(o => ({ label: toFaNum(o), value: String(o) })),
+            correctValue: String(ans)
+          };
+        },
+
+        makeNumericOptions(correct) {
+          const set = new Set([correct]);
+          while (set.size < 4) {
+            const delta = (Math.floor(Math.random() * 7) + 1) * (Math.random() > 0.5 ? 1 : -1);
+            const candidate = correct + delta;
+            if (candidate >= 0) set.add(candidate);
+          }
+          return Array.from(set).sort(() => Math.random() - 0.5);
+        },
+
+        createLogic(diff) {
+          const start = Math.floor(Math.random() * 8) + 2;
+          const step = diff === 'easy' ? 2 : (diff === 'medium' ? 4 : 6);
+          const seq = diff === 'hard'
+            ? [start, start * 2, start * 4, start * 8]
+            : [start, start + step, start + step * 2, start + step * 3];
+          const ans = diff === 'hard' ? start * 16 : start + step * 4;
+          const opts = this.makeNumericOptions(ans);
+          return {
+            category: 'logic',
+            categoryTitle: this.categories.logic,
+            prompt: `عدد بعدی در الگوی منطقی زیر کدام است؟\n${seq.map(toFaNum).join(' ، ')} ، ؟`,
+            options: opts.map(o => ({ label: toFaNum(o), value: String(o) })),
+            correctValue: String(ans)
+          };
+        },
+
+        createMemory(diff) {
+          const shapes = [
+            { id: 'circle', name: 'دایره آبی', color: '#7BB7E2' },
+            { id: 'square', name: 'مربع صورتی', color: '#E49AB3' },
+            { id: 'triangle', name: 'مثلث سبز', color: '#79B98A' },
+            { id: 'star', name: 'ستاره طلایی', color: '#E2C665' }
+          ];
+          const count = diff === 'easy' ? 3 : 4;
+          const targetIdx = Math.floor(Math.random() * count);
+          const items = [];
+          for (let i = 0; i < count; i++) {
+            items.push(shapes[Math.floor(Math.random() * shapes.length)]);
+          }
+          const target = items[targetIdx];
+          const uniqueOpts = shapes.map(s => ({ label: s.name, value: s.id }));
+          return {
+            category: 'memory',
+            categoryTitle: this.categories.memory,
+            type: 'memory',
+            items,
+            targetIndex: targetIdx,
+            prompt: `شکل شماره ${toFaNum(targetIdx + 1)} از سمت راست چه بود؟`,
+            options: uniqueOpts,
+            correctValue: target.id
+          };
+        },
+
+        createFocus(diff) {
+          const pairs = [
+            { main: 'پسته', odd: 'بسته' },
+            { main: 'درخت', odd: 'درجت' },
+            { main: 'خورشید', odd: 'خورسید' },
+            { main: 'ستاره', odd: 'سیاره' },
+            { main: 'بیدار', odd: 'دیدار' }
+          ];
+          const pick = pairs[Math.floor(Math.random() * pairs.length)];
+          const total = diff === 'easy' ? 4 : 6;
+          const oddIdx = Math.floor(Math.random() * total);
+          const options = [];
+          for (let i = 0; i < total; i++) {
+            options.push({
+              label: i === oddIdx ? pick.odd : pick.main,
+              value: i === oddIdx ? 'odd' : 'same'
+            });
+          }
+          return {
+            category: 'focus',
+            categoryTitle: this.categories.focus,
+            prompt: `کدام گزینه با بقیه متفاوت است؟ با دقت نگاه کنید:`,
+            options,
+            correctValue: 'odd'
+          };
+        },
+
+        createSequence(diff) {
+          const colors = [
+            { id: 'blue', name: 'آبی', hex: '#7BB7E2' },
+            { id: 'yellow', name: 'زرد', hex: '#E2C665' },
+            { id: 'pink', name: 'صورتی', hex: '#E49AB3' },
+            { id: 'green', name: 'سبز', hex: '#79B98A' }
+          ];
+          const shuffled = [...colors].sort(() => Math.random() - 0.5).slice(0, diff === 'easy' ? 3 : 4);
+          return {
+            category: 'sequence',
+            categoryTitle: this.categories.sequence,
+            type: 'sequence',
+            targetOrder: shuffled,
+            prompt: `رنگ‌ها را دقیقاً به ترتیب زیر انتخاب کنید:\n${shuffled.map(c => c.name).join(' ← ')}`,
+            options: [...shuffled].sort(() => Math.random() - 0.5),
+            correctValue: shuffled.map(c => c.id).join(',')
+          };
+        },
+
+        createPuzzle() {
+          // پازل ۳×۳ بسیار روان با ۱ یا ۲ حرکت مانده به حل کامل تا در صبح قابل حل و لذت‌بخش باشد
+          const tiles = [1, 2, 3, 4, 5, 6, 7, 0, 8];
+          return {
+            category: 'puzzle',
+            categoryTitle: this.categories.puzzle,
+            type: 'puzzle',
+            initialTiles: tiles,
+            prompt: 'اعداد ۱ تا ۸ را مرتب کنید (روی کاشی کنار خانه خالی بزنید):',
+            correctValue: '1,2,3,4,5,6,7,8,0'
+          };
+        }
+      };
+
+      /* ========================================================================
+         ۷. رندر تعاملی هر چالش در صفحه بازی‌ها یا صفحه زنگ فعال
+         ======================================================================== */
+      function renderInteractiveChallenge(container, challenge, onResultCallback) {
+        container.innerHTML = '';
+        const startTime = Date.now();
+
+        const promptEl = document.createElement('p');
+        promptEl.style.fontWeight = '700';
+        promptEl.style.fontSize = '16px';
+        promptEl.style.whiteSpace = 'pre-line';
+        promptEl.style.marginBottom = '12px';
+        promptEl.textContent = challenge.prompt;
+
+        // حالت ویژه بازی حافظه تصویری (نمایش ۳ ثانیه‌ای و سپس مخفی شدن)
+        if (challenge.type === 'memory') {
+          const previewTitle = document.createElement('div');
+          previewTitle.style.fontWeight = '700';
+          previewTitle.style.marginBottom = '10px';
+          previewTitle.textContent = '۳ ثانیه به ترتیب شکل‌ها دقت کنید...';
+          container.appendChild(previewTitle);
+
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.justifyContent = 'center';
+          row.style.gap = '12px';
+          row.style.margin = '14px 0';
+
+          challenge.items.forEach((it, idx) => {
+            const box = document.createElement('div');
+            box.style.padding = '12px';
+            box.style.borderRadius = '14px';
+            box.style.background = 'var(--bg-elevated)';
+            box.style.border = '2px solid var(--border-color)';
+            box.style.textAlign = 'center';
+            box.innerHTML = `<div style="width:36px;height:36px;border-radius:${it.id === 'circle' ? '50%' : '8px'};background:${it.color};margin:0 auto 6px;"></div><span style="font-size:11px;">شماره ${toFaNum(idx + 1)}</span>`;
+            row.appendChild(box);
+          });
+          container.appendChild(row);
+
+          setTimeout(() => {
+            if (!container.isConnected) return;
+            container.innerHTML = '';
+            container.appendChild(promptEl);
+            renderChoiceButtons(container, challenge, startTime, onResultCallback);
+          }, 3000);
+          return;
+        }
+
+        container.appendChild(promptEl);
+
+        // حالت ویژه بازی ترتیب رنگ‌ها
+        if (challenge.type === 'sequence') {
+          let selectedSeq = [];
+          const statusLine = document.createElement('div');
+          statusLine.style.fontSize = '13px';
+          statusLine.style.color = 'var(--text-muted)';
+          statusLine.style.marginBottom = '10px';
+          statusLine.textContent = 'انتخاب شما: هنوز انتخابی انجام نشده است';
+          container.appendChild(statusLine);
+
+          const grid = document.createElement('div');
+          grid.className = 'game-options-grid';
+
+          challenge.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'game-option-btn';
+            btn.style.borderColor = opt.hex;
+            btn.textContent = opt.name;
+            btn.addEventListener('click', () => {
+              if (selectedSeq.includes(opt.id)) return;
+              selectedSeq.push(opt.id);
+              btn.disabled = true;
+              btn.style.opacity = '0.5';
+              statusLine.textContent = `انتخاب شما: ${selectedSeq.map(id => challenge.options.find(o => o.id === id).name).join(' ← ')}`;
+
+              if (selectedSeq.length === challenge.targetOrder.length) {
+                const isCorrect = selectedSeq.join(',') === challenge.correctValue;
+                const durationSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+                onResultCallback(isCorrect, durationSec);
+              }
+            });
+            grid.appendChild(btn);
+          });
+          container.appendChild(grid);
+          return;
+        }
+
+        // حالت ویژه پازل لغزشی
+        if (challenge.type === 'puzzle') {
+          let tiles = [...challenge.initialTiles];
+          const grid = document.createElement('div');
+          grid.className = 'puzzle-grid';
+
+          const drawTiles = () => {
+            grid.innerHTML = '';
+            tiles.forEach((val, idx) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = val === 0 ? 'puzzle-tile empty' : 'puzzle-tile';
+              btn.textContent = val === 0 ? '' : toFaNum(val);
+              if (val !== 0) {
+                btn.addEventListener('click', () => {
+                  const emptyIdx = tiles.indexOf(0);
+                  const r1 = Math.floor(idx / 3), c1 = idx % 3;
+                  const r2 = Math.floor(emptyIdx / 3), c2 = emptyIdx % 3;
+                  if (Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1) {
+                    [tiles[idx], tiles[emptyIdx]] = [tiles[emptyIdx], tiles[idx]];
+                    drawTiles();
+                    if (tiles.join(',') === challenge.correctValue) {
+                      const durationSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+                      onResultCallback(true, durationSec);
+                    }
+                  }
+                });
+              }
+              grid.appendChild(btn);
+            });
+          };
+          drawTiles();
+          container.appendChild(grid);
+          return;
+        }
+
+        renderChoiceButtons(container, challenge, startTime, onResultCallback);
+      }
+
+      function renderChoiceButtons(container, challenge, startTime, onResultCallback) {
+        const grid = document.createElement('div');
+        grid.className = 'game-options-grid';
+        challenge.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'game-option-btn';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            const isCorrect = opt.value === challenge.correctValue;
+            const durationSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+            onResultCallback(isCorrect, durationSec);
+          });
+          grid.appendChild(btn);
+        });
+        container.appendChild(grid);
+      }
+
+      /* ========================================================================
+         ۸. ثبت نتیجه واقعی چالش و به‌روزرسانی امتیاز، سکه و حیوان خانگی
+         ======================================================================== */
+      async function recordChallengeOutcome({ category, difficulty, isAlarm, correct, durationSec }) {
+        AppState.stats.totalAttempts += 1;
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        let scoreEarned = 0;
+        let coinsEarned = 0;
+
+        if (correct) {
+          AppState.stats.correctAnswers += 1;
+          const diffMult = difficulty === 'hard' ? 1.5 : (difficulty === 'medium' ? 1.2 : 1);
+          const speedBonus = Math.max(5, 25 - durationSec);
+          scoreEarned = Math.round((40 + speedBonus) * diffMult);
+          coinsEarned = Math.round((12 + Math.floor(speedBonus / 3)) * diffMult);
+
+          AppState.stats.score += scoreEarned;
+          AppState.stats.coins += coinsEarned;
+
+          // به‌روزرسانی رکورد روزهای متوالی
+          if (AppState.stats.lastActiveDate !== todayStr) {
+            const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+            AppState.stats.streakDays = (AppState.stats.lastActiveDate === yesterday)
+              ? AppState.stats.streakDays + 1
+              : 1;
+            AppState.stats.lastActiveDate = todayStr;
+          }
+
+          if (isAlarm) {
+            AppState.stats.alarmsCompleted += 1;
+          }
+
+          // رشد و شادی حیوان خانگی
+          AppState.pet.xp += scoreEarned;
+          AppState.pet.level = getPetLevel(AppState.pet.xp);
+          AppState.pet.happiness = Math.min(100, AppState.pet.happiness + 8);
+          AppState.pet.energy = Math.min(100, AppState.pet.energy + 5);
+          AppState.pet.mood = 'excited';
+          SoundEngine.playSuccess();
+        } else {
+          // پاسخ اشتباه پیشرفت دائمی را از بین نمی‌برد، فقط واکنش چهره حیوان تغییر می‌کند
+          AppState.pet.happiness = Math.max(20, AppState.pet.happiness - 3);
+          AppState.pet.mood = 'sad';
+          SoundEngine.playError();
+        }
+
+        AppState.history.unshift({
+          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          dateISO: new Date().toISOString(),
+          category,
+          difficulty,
+          isAlarm: Boolean(isAlarm),
+          correct: Boolean(correct),
+          scoreEarned,
+          coinsEarned,
+          durationSec,
+          isSample: false
+        });
+
+        await StorageDB.saveState(AppState);
+        updateHeaderStats();
+        return { scoreEarned, coinsEarned };
+      }
+
+      /* ========================================================================
+         ۹. ناوبری و رندر صفحات اصلی برنامه
+         ======================================================================== */
+      function navigateTo(route) {
+        currentRoute = route;
+        document.querySelectorAll('[data-route]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.route === route);
+        });
+        renderCurrentPage();
+      }
+
+      function updateHeaderStats() {
+        document.getElementById('headerCoins').textContent = toFaNum(AppState.stats.coins);
+        document.getElementById('headerLevel').textContent = toFaNum(getMentalLevel(AppState.stats.score));
+        const userName = AppState.user.name ? `سلام ${AppState.user.name} عزیز` : 'بیدار شو، فکر کن، رشد کن';
+        document.getElementById('headerGreeting').textContent = userName;
+      }
+
+      function renderCurrentPage() {
+        const main = document.getElementById('mainContent');
+        if (!main) return;
+        main.innerHTML = '';
+
+        switch (currentRoute) {
+          case 'home': renderHomePage(main); break;
+          case 'alarms': renderAlarmsPage(main); break;
+          case 'pet': renderPetPage(main); break;
+          case 'games': renderGamesPage(main); break;
+          case 'progress': renderProgressPage(main); break;
+          case 'settings': renderSettingsPage(main); break;
+          default: renderHomePage(main);
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         صفحه ۱: خانه و داشبورد هوشمند (Home)
+         ------------------------------------------------------------------------ */
+      function renderHomePage(container) {
+        const now = new Date();
+        const jalali = toJalali(now);
+        const activeAlarms = AppState.alarms.filter(a => a.enabled);
+        const nextAlarm = activeAlarms.length > 0 ? activeAlarms.sort((a, b) => a.time.localeCompare(b.time))[0] : null;
+        const unlockedAch = ACHIEVEMENTS.filter(a => a.check(AppState));
+        const lastAch = unlockedAch.length > 0 ? unlockedAch[unlockedAch.length - 1] : null;
+
+        // بخش ساعت زنده و زنگ بعدی
+        const hero = document.createElement('section');
+        hero.className = 'hero-clock';
+        hero.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:13px; font-weight:700;">${jalali.formatted}</span>
+            <span class="badge" style="background:rgba(255,255,255,0.65); color:#1E293B;">
+              ${nextAlarm ? `زنگ بعدی: ${toFaNum(nextAlarm.time)} (${nextAlarm.title})` : 'زنگ فعالی تنظیم نشده است'}
+            </span>
+          </div>
+          <div id="liveHomeClock" class="clock-time ltr-num">${toFaNum(now.toTimeString().slice(0, 5))}</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" class="btn btn-sm" style="background:#FFFFFF; color:#1E293B;" id="homeAddAlarmBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>تنظیم زنگ جدید</span>
+            </button>
+            <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.5); color:#1E293B;" id="homeTestRingBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>تست واقعی زنگ بیدارباش</span>
+            </button>
+          </div>
+        `;
+        container.appendChild(hero);
+
+        // کارت حیوان خانگی و وضعیت لحظه‌ای
+        const grid = document.createElement('div');
+        grid.className = 'grid-2';
+
+        const petCard = document.createElement('section');
+        petCard.className = 'card';
+        const petLevel = getPetLevel(AppState.pet.xp);
+        const xpProgress = AppState.pet.xp % 100;
+        petCard.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">${AppState.pet.name} (سطح ${toFaNum(petLevel)})</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="homeWardrobeBtn">کمد لباس</button>
+          </div>
+          <div class="pet-stage">
+            <div class="pet-avatar-box mood-${AppState.pet.mood}">${renderPetSVG(AppState.pet.speciesId, { mood: AppState.pet.mood, bgColor: AppState.pet.bgColor, equipped: AppState.pet.equipped })}</div>
+            <div style="width:100%; margin-top:12px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>رشد سطح حیوان (XP)</span>
+                <span>${toFaNum(xpProgress)} از ۱۰۰</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" style="width:${xpProgress}%"></div></div>
+            </div>
+            <div style="display:flex; gap:12px; width:100%; margin-top:12px; font-size:12px;">
+              <div style="flex:1; background:var(--bg-elevated); padding:8px; border-radius:12px; text-align:center;">
+                شادی: <strong>${toFaNum(AppState.pet.happiness)}٪</strong>
+              </div>
+              <div style="flex:1; background:var(--bg-elevated); padding:8px; border-radius:12px; text-align:center;">
+                انرژی: <strong>${toFaNum(AppState.pet.energy)}٪</strong>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(petCard);
+
+        // کارت آمار واقعی و آخرین دستاورد
+        const statsCard = document.createElement('section');
+        statsCard.className = 'card';
+        statsCard.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">عملکرد ذهنی شما</h2>
+            <span class="badge badge-secondary">رکورد: ${toFaNum(AppState.stats.streakDays)} روز</span>
+          </div>
+          <div class="grid-2" style="gap:10px; margin-bottom:14px;">
+            <div style="background:var(--bg-elevated); padding:12px; border-radius:14px;">
+              <div style="font-size:12px; color:var(--text-muted);">امتیاز کل</div>
+              <div style="font-size:20px; font-weight:700;">${toFaNum(AppState.stats.score)}</div>
+            </div>
+            <div style="background:var(--bg-elevated); padding:12px; border-radius:14px;">
+              <div style="font-size:12px; color:var(--text-muted);">درصد دقت</div>
+              <div style="font-size:20px; font-weight:700;">${toFaNum(getAccuracyPercent())}٪</div>
+            </div>
+            <div style="background:var(--bg-elevated); padding:12px; border-radius:14px;">
+              <div style="font-size:12px; color:var(--text-muted);">چالش‌های حل‌شده</div>
+              <div style="font-size:20px; font-weight:700;">${toFaNum(AppState.stats.correctAnswers)}</div>
+            </div>
+            <div style="background:var(--bg-elevated); padding:12px; border-radius:14px;">
+              <div style="font-size:12px; color:var(--text-muted);">زنگ‌های موفق</div>
+              <div style="font-size:20px; font-weight:700;">${toFaNum(AppState.stats.alarmsCompleted)}</div>
+            </div>
+          </div>
+          <div style="background:var(--primary-soft); padding:12px; border-radius:14px; font-size:13px;">
+            <strong>آخرین دستاورد: </strong>
+            <span>${lastAch ? `${lastAch.title} — ${lastAch.desc}` : 'هنوز دستاوردی باز نشده؛ اولین بازی را انجام دهید!'}</span>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%; margin-top:12px;" id="homeQuickPlayBtn">
+            تمرین سریع بازی ذهنی
+          </button>
+        `;
+        grid.appendChild(statsCard);
+        container.appendChild(grid);
+
+        // نمودار پیشرفت هفتگی واقعی (Canvas واکنش‌گرا)
+        const chartCard = document.createElement('section');
+        chartCard.className = 'card';
+        chartCard.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">نمودار امتیاز ۷ روز اخیر</h2>
+            <span style="font-size:12px; color:var(--text-muted);">استخراج‌شده از تاریخچه واقعی</span>
+          </div>
+          <div style="width:100%; height:170px; position:relative;">
+            <canvas id="weeklyChartCanvas"></canvas>
+          </div>
+        `;
+        container.appendChild(chartCard);
+
+        // رویدادها
+        document.getElementById('homeAddAlarmBtn').addEventListener('click', () => openAlarmModal());
+        document.getElementById('homeTestRingBtn').addEventListener('click', () => {
+          triggerAlarmRing({
+            id: 'test_ring',
+            title: 'تست بیدارباش هوشمند',
+            time: new Date().toTimeString().slice(0, 5),
+            difficulty: 'medium',
+            category: 'random'
+          });
+        });
+        document.getElementById('homeWardrobeBtn').addEventListener('click', () => navigateTo('pet'));
+        document.getElementById('homeQuickPlayBtn').addEventListener('click', () => navigateTo('games'));
+
+        drawWeeklyChart();
+      }
+
+      function drawWeeklyChart() {
+        const canvas = document.getElementById('weeklyChartCanvas');
+        if (!canvas) return;
+        const parent = canvas.parentElement;
+        canvas.width = parent.clientWidth;
+        canvas.height = parent.clientHeight;
+        const ctx = canvas.getContext('2d');
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+        // محاسبه امتیاز ۷ روز اخیر از تاریخچه واقعی
+        const daysData = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(Date.now() - i * 86400000);
+          const isoDay = d.toISOString().slice(0, 10);
+          const jal = toJalali(d);
+          const dayScore = AppState.history
+            .filter(h => h.dateISO.slice(0, 10) === isoDay && h.correct)
+            .reduce((sum, h) => sum + h.scoreEarned, 0);
+          daysData.push({ label: `${toFaNum(jal.day)} ${jal.monthName.slice(0, 3)}`, score: dayScore });
+        }
+
+        const maxVal = Math.max(100, ...daysData.map(d => d.score));
+        const w = canvas.width;
+        const h = canvas.height;
+        const padBottom = 28;
+        const padTop = 20;
+        const chartH = h - padBottom - padTop;
+        const colW = w / 7;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.font = '11px Tahoma, Arial';
+        ctx.textAlign = 'center';
+
+        daysData.forEach((d, i) => {
+          const barH = (d.score / maxVal) * chartH;
+          const x = i * colW + colW * 0.22;
+          const barW = colW * 0.56;
+          const y = padTop + (chartH - barH);
+
+          // پس‌زمینه ستون
+          ctx.fillStyle = isDark ? '#313F56' : '#F1F6FA';
+          ctx.fillRect(x, padTop, barW, chartH);
+
+          // ستون امتیاز
+          ctx.fillStyle = '#7BB7E2';
+          ctx.fillRect(x, y, barW, barH);
+
+          // عدد امتیاز
+          ctx.fillStyle = isDark ? '#F1F5F9' : '#1E293B';
+          ctx.fillText(toFaNum(d.score), x + barW / 2, y - 5);
+
+          // برچسب تاریخ
+          ctx.fillStyle = isDark ? '#94A3B8' : '#64748B';
+          ctx.fillText(d.label, x + barW / 2, h - 8);
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         صفحه ۲: ساعت من و مدیریت زنگ‌ها (Alarms)
+         ------------------------------------------------------------------------ */
+      let alarmFilterStatus = 'all'; // all, enabled, disabled
+      let alarmSearchQuery = '';
+
+      function renderAlarmsPage(container) {
+        const headerCard = document.createElement('section');
+        headerCard.className = 'card';
+        headerCard.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">ساعت زنگ‌دار هوشمند</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="addAlarmPageBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>افزودن زنگ</span>
+            </button>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+            توجه فنی PWA: برای عملکرد دقیق زنگ در زمان مقرر، برنامه یا مرورگر باید در پس‌زمینه باز بماند. زنگ فقط با حل چالش فکری متوقف می‌شود.
+          </p>
+          <div class="grid-2">
+            <input type="search" id="alarmSearchInput" class="form-control" placeholder="جست‌وجو در عنوان یا ساعت زنگ..." value="${alarmSearchQuery}">
+            <select id="alarmStatusFilter" class="form-control" aria-label="فیلتر وضعیت زنگ">
+              <option value="all" ${alarmFilterStatus === 'all' ? 'selected' : ''}>همه زنگ‌ها</option>
+              <option value="enabled" ${alarmFilterStatus === 'enabled' ? 'selected' : ''}>فقط زنگ‌های فعال</option>
+              <option value="disabled" ${alarmFilterStatus === 'disabled' ? 'selected' : ''}>فقط زنگ‌های غیرفعال</option>
+            </select>
+          </div>
+        `;
+        container.appendChild(headerCard);
+
+        const q = normalizePersian(alarmSearchQuery);
+        const filtered = AppState.alarms.filter(al => {
+          if (alarmFilterStatus === 'enabled' && !al.enabled) return false;
+          if (alarmFilterStatus === 'disabled' && al.enabled) return false;
+          if (q && !normalizePersian(al.title).includes(q) && !al.time.includes(q)) return false;
+          return true;
+        });
+
+        const listWrap = document.createElement('div');
+        if (filtered.length === 0) {
+          listWrap.innerHTML = `
+            <div class="card empty-state">
+              <p style="font-weight:700; margin-bottom:8px;">هیچ زنگی مطابق جست‌وجو یا فیلتر شما یافت نشد.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="emptyAddAlarmBtn">ایجاد اولین زنگ</button>
+            </div>
+          `;
+        } else {
+          filtered.forEach(al => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            const diffLabels = { easy: 'آسان', medium: 'متوسط', hard: 'سخت' };
+            const catLabels = { random: 'تصادفی', ...GameEngine.categories };
+            const daysText = (al.days && al.days.length > 0) ? al.days.join('، ') : 'یک‌بار';
+
+            card.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                  <div class="ltr-num" style="font-size:28px; font-weight:700;">${toFaNum(al.time)}</div>
+                  <div style="font-weight:700; font-size:14px;">${al.title}</div>
+                  <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                    تکرار: ${daysText} | سختی: ${diffLabels[al.difficulty]} | بازی: ${catLabels[al.category]}
+                  </div>
+                </div>
+                <label class="switch" aria-label="فعال یا غیرفعال کردن زنگ ${al.title}">
+                  <input type="checkbox" ${al.enabled ? 'checked' : ''} data-toggle-alarm="${al.id}">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:12px; border-top:1px solid var(--border-color); padding-top:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" data-ring-now="${al.id}">اجرای آزمایشی</button>
+                <button type="button" class="btn btn-outline btn-sm" data-edit-alarm="${al.id}">ویرایش</button>
+                <button type="button" class="btn btn-danger btn-sm" data-delete-alarm="${al.id}">حذف</button>
+              </div>
+            `;
+            listWrap.appendChild(card);
+          });
+        }
+        container.appendChild(listWrap);
+
+        document.getElementById('addAlarmPageBtn').addEventListener('click', () => openAlarmModal());
+        const emptyBtn = document.getElementById('emptyAddAlarmBtn');
+        if (emptyBtn) emptyBtn.addEventListener('click', () => openAlarmModal());
+
+        document.getElementById('alarmSearchInput').addEventListener('input', (e) => {
+          alarmSearchQuery = e.target.value;
+          renderCurrentPage();
+        });
+        document.getElementById('alarmStatusFilter').addEventListener('change', (e) => {
+          alarmFilterStatus = e.target.value;
+          renderCurrentPage();
+        });
+
+        container.querySelectorAll('[data-toggle-alarm]').forEach(chk => {
+          chk.addEventListener('change', async (e) => {
+            const id = e.target.dataset.toggleAlarm;
+            const al = AppState.alarms.find(x => x.id === id);
+            if (al) {
+              al.enabled = e.target.checked;
+              await StorageDB.saveState(AppState);
+              showToast(al.enabled ? 'زنگ فعال شد' : 'زنگ غیرفعال شد', 'info');
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-ring-now]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const al = AppState.alarms.find(x => x.id === btn.dataset.ringNow);
+            if (al) triggerAlarmRing(al);
+          });
+        });
+
+        container.querySelectorAll('[data-edit-alarm]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const al = AppState.alarms.find(x => x.id === btn.dataset.editAlarm);
+            if (al) openAlarmModal(al);
+          });
+        });
+
+        container.querySelectorAll('[data-delete-alarm]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.deleteAlarm;
+            const ok = await askConfirm('حذف زنگ بیدارباش', 'آیا از حذف این زنگ مطمئن هستید؟ تاریخچه بازی‌های شما حفظ خواهد شد.');
+            if (ok) {
+              AppState.alarms = AppState.alarms.filter(x => x.id !== id);
+              await StorageDB.saveState(AppState);
+              showToast('زنگ با موفقیت حذف شد.', 'success');
+              renderCurrentPage();
+            }
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         صفحه ۳: حیوان خانگی زنده و کمد لباس (My Pet & Wardrobe)
+         ------------------------------------------------------------------------ */
+      function renderPetPage(container) {
+        const petLevel = getPetLevel(AppState.pet.xp);
+        const sp = PET_SPECIES.find(s => s.id === AppState.pet.speciesId) || PET_SPECIES[0];
+
+        const topCard = document.createElement('section');
+        topCard.className = 'card';
+        topCard.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">${AppState.pet.name} (${sp.name})</h2>
+            <span class="badge badge-primary">سطح ${toFaNum(petLevel)} | XP: ${toFaNum(AppState.pet.xp)}</span>
+          </div>
+          <div class="pet-stage">
+            <div id="petLiveAvatar" class="pet-avatar-box mood-${AppState.pet.mood}">
+              ${renderPetSVG(AppState.pet.speciesId, { mood: AppState.pet.mood, bgColor: AppState.pet.bgColor, equipped: AppState.pet.equipped })}
+            </div>
+            <p id="petReactionText" style="font-size:13px; font-weight:700; margin-top:10px; text-align:center;">
+              ${AppState.pet.name} آماده بازی و یادگیری با شماست!
+            </p>
+            <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-secondary btn-sm" id="feedPetBtn">غذا دادن (۱۰ سکه)</button>
+              <button type="button" class="btn btn-accent btn-sm" id="petCareBtn">نوازش و تشویق</button>
+              <button type="button" class="btn btn-outline btn-sm" id="renamePetBtn">تغییر نام حیوان</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:14px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>میزان شادی</span><span>${toFaNum(AppState.pet.happiness)}٪</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" style="width:${AppState.pet.happiness}%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>سطح انرژی</span><span>${toFaNum(AppState.pet.energy)}٪</span>
+              </div>
+              <div class="progress-wrap"><div class="progress-bar" style="width:${AppState.pet.energy}%"></div></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(topCard);
+
+        // تغییر رنگ زمینه حیوان
+        const colorCard = document.createElement('section');
+        colorCard.className = 'card';
+        colorCard.innerHTML = `<h3 class="card-title" style="margin-bottom:10px;">رنگ محیط و هاله حیوان</h3>`;
+        const colorRow = document.createElement('div');
+        colorRow.style.display = 'flex';
+        colorRow.style.gap = '10px';
+        colorRow.style.flexWrap = 'wrap';
+
+        PASTEL_COLORS.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sm';
+          btn.style.background = c.hex;
+          btn.style.color = '#1E293B';
+          btn.style.border = AppState.pet.bgColor === c.hex ? '2px solid #1E293B' : '1px solid transparent';
+          btn.textContent = c.name;
+          btn.addEventListener('click', async () => {
+            AppState.pet.bgColor = c.hex;
+            await StorageDB.saveState(AppState);
+            renderCurrentPage();
+          });
+          colorRow.appendChild(btn);
+        });
+        colorCard.appendChild(colorRow);
+        container.appendChild(colorCard);
+
+        // کمد لباس و فروشگاه اکسسوری
+        const wardrobeCard = document.createElement('section');
+        wardrobeCard.className = 'card';
+        wardrobeCard.innerHTML = `
+          <div class="card-header">
+            <h3 class="card-title">کمد لباس و فروشگاه اکسسوری</h3>
+            <span class="badge badge-secondary">موجودی: ${toFaNum(AppState.stats.coins)} سکه</span>
+          </div>
+          <div class="grid-3" id="wardrobeGrid"></div>
+        `;
+        container.appendChild(wardrobeCard);
+
+        const wGrid = wardrobeCard.querySelector('#wardrobeGrid');
+        SHOP_ITEMS.forEach(item => {
+          const unlocked = AppState.pet.unlockedItems.includes(item.id);
+          const isEquipped = AppState.pet.equipped[item.slot] === item.id;
+          const itemBox = document.createElement('div');
+          itemBox.style.padding = '12px';
+          itemBox.style.borderRadius = '16px';
+          itemBox.style.background = 'var(--bg-elevated)';
+          itemBox.style.border = isEquipped ? '2px solid var(--primary-dark)' : '1px solid var(--border-color)';
+          itemBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:13px;">${item.name}</strong>
+              <span class="badge badge-accent">${item.season}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+              ${unlocked ? 'آزادشده در کمد شما' : `قیمت: ${toFaNum(item.price)} سکه`}
+            </div>
+            <button type="button" class="btn btn-sm ${isEquipped ? 'btn-success' : (unlocked ? 'btn-primary' : 'btn-secondary')}" style="width:100%;">
+              ${isEquipped ? 'در حال استفاده (برداشتن)' : (unlocked ? 'پوشاندن به حیوان' : 'خرید با سکه')}
+            </button>
+          `;
+
+          itemBox.querySelector('button').addEventListener('click', async () => {
+            if (unlocked) {
+              AppState.pet.equipped[item.slot] = isEquipped ? '' : item.id;
+              AppState.pet.mood = 'excited';
+              await StorageDB.saveState(AppState);
+              renderCurrentPage();
+            } else {
+              if (AppState.stats.coins < item.price) {
+                showToast('سکه کافی ندارید! با حل چالش‌های ذهنی سکه کسب کنید.', 'warning');
+                return;
+              }
+              AppState.stats.coins -= item.price;
+              AppState.pet.unlockedItems.push(item.id);
+              AppState.pet.equipped[item.slot] = item.id;
+              AppState.pet.mood = 'excited';
+              SoundEngine.playSuccess();
+              await StorageDB.saveState(AppState);
+              updateHeaderStats();
+              showToast(`${item.name} خریداری و پوشانده شد!`, 'success');
+              renderCurrentPage();
+            }
+          });
+          wGrid.appendChild(itemBox);
+        });
+
+        // رویدادهای تعامل با حیوان
+        document.getElementById('feedPetBtn').addEventListener('click', async () => {
+          if (AppState.stats.coins < 10) {
+            showToast('برای خرید خوراکی به ۱۰ سکه نیاز دارید.', 'warning');
+            return;
+          }
+          AppState.stats.coins -= 10;
+          AppState.pet.energy = Math.min(100, AppState.pet.energy + 15);
+          AppState.pet.happiness = Math.min(100, AppState.pet.happiness + 10);
+          AppState.pet.mood = 'excited';
+          SoundEngine.playSuccess();
+          await StorageDB.saveState(AppState);
+          updateHeaderStats();
+          showToast(`${AppState.pet.name} با خوشحالی غذا خورد و پرانرژی شد!`, 'success');
+          renderCurrentPage();
+        });
+
+        document.getElementById('petCareBtn').addEventListener('click', async () => {
+          AppState.pet.happiness = Math.min(100, AppState.pet.happiness + 5);
+          AppState.pet.mood = 'excited';
+          SoundEngine.playTone(660, 0.15, 'sine', 0.15);
+          await StorageDB.saveState(AppState);
+          renderCurrentPage();
+        });
+
+        document.getElementById('renamePetBtn').addEventListener('click', async () => {
+          const newName = prompt('نام جدید حیوان خانگی (۲ تا ۱۵ نویسه):', AppState.pet.name);
+          if (newName !== null) {
+            const clean = newName.trim();
+            if (clean.length < 2 || clean.length > 15) {
+              showToast('نام حیوان باید بین ۲ تا ۱۵ نویسه باشد.', 'danger');
+              return;
+            }
+            AppState.pet.name = clean;
+            await StorageDB.saveState(AppState);
+            showToast('نام حیوان به‌روزرسانی شد.', 'success');
+            renderCurrentPage();
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         صفحه ۴: بازی‌های ذهنی (Brain Games)
+         ------------------------------------------------------------------------ */
+      let selectedGameDiff = 'medium';
+
+      function renderGamesPage(container) {
+        const topCard = document.createElement('section');
+        topCard.className = 'card';
+        topCard.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">باشگاه بازی‌های ذهنی</h2>
+            <select id="gameDiffSelect" class="form-control" style="width:auto;" aria-label="درجه سختی بازی">
+              <option value="easy" ${selectedGameDiff === 'easy' ? 'selected' : ''}>درجه سختی: آسان</option>
+              <option value="medium" ${selectedGameDiff === 'medium' ? 'selected' : ''}>درجه سختی: متوسط</option>
+              <option value="hard" ${selectedGameDiff === 'hard' ? 'selected' : ''}>درجه سختی: سخت</option>
+            </select>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+            هر یک از ۶ دسته بازی زیر را تمرین کنید تا امتیاز، سکه و تجربه واقعی برای حیوان خانگی خود کسب کنید.
+          </p>
+          <div class="grid-3" id="gameCardsGrid"></div>
+        `;
+        container.appendChild(topCard);
+
+        const activeArena = document.createElement('section');
+        activeArena.id = 'practiceArenaCard';
+        activeArena.className = 'card hidden';
+        container.appendChild(activeArena);
+
+        const grid = topCard.querySelector('#gameCardsGrid');
+        const descriptions = {
+          math: 'محاسبات سریع و تقویت تمرکز عددی',
+          logic: 'کشف الگوها و دنباله‌های هوشمند',
+          memory: 'به خاطر سپردن ترتیب و جزئیات بصری',
+          focus: 'تشخیص سریع تفاوت در میان گزینه‌ها',
+          sequence: 'مرتب‌سازی دقیق رنگ‌ها طبق الگو',
+          puzzle: 'چیدمان منطقی کاشی‌های لغزشی'
+        };
+
+        Object.entries(GameEngine.categories).forEach(([catKey, catTitle]) => {
+          const item = document.createElement('div');
+          item.style.padding = '14px';
+          item.style.borderRadius = '16px';
+          item.style.background = 'var(--bg-elevated)';
+          item.style.border = '1px solid var(--border-color)';
+          item.innerHTML = `
+            <strong style="display:block; font-size:15px; margin-bottom:4px;">${catTitle}</strong>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">${descriptions[catKey]}</p>
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;">شروع چالش</button>
+          `;
+          item.querySelector('button').addEventListener('click', () => startPracticeGame(catKey, activeArena));
+          grid.appendChild(item);
+        });
+
+        document.getElementById('gameDiffSelect').addEventListener('change', (e) => {
+          selectedGameDiff = e.target.value;
+        });
+      }
+
+      function startPracticeGame(catKey, arenaEl) {
+        arenaEl.classList.remove('hidden');
+        const challenge = GameEngine.generateChallenge(catKey, selectedGameDiff);
+        arenaEl.innerHTML = `
+          <div class="card-header">
+            <h3 class="card-title">${challenge.categoryTitle}</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="closePracticeBtn">بستن بازی</button>
+          </div>
+          <div id="practicePlayBody"></div>
+        `;
+        arenaEl.querySelector('#closePracticeBtn').addEventListener('click', () => arenaEl.classList.add('hidden'));
+
+        const body = arenaEl.querySelector('#practicePlayBody');
+        renderInteractiveChallenge(body, challenge, async (isCorrect, durationSec) => {
+          const reward = await recordChallengeOutcome({
+            category: challenge.category,
+            difficulty: selectedGameDiff,
+            isAlarm: false,
+            correct: isCorrect,
+            durationSec
+          });
+
+          const quote = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+          body.innerHTML = `
+            <div style="text-align:center; padding:16px;">
+              <div class="badge ${isCorrect ? 'badge-success' : 'badge-danger'}" style="font-size:14px; padding:8px 16px; margin-bottom:10px;">
+                ${isCorrect ? `پاسخ صحیح! +${toFaNum(reward.scoreEarned)} امتیاز و +${toFaNum(reward.coinsEarned)} سکه` : 'پاسخ نادرست بود! دوباره تلاش کنید'}
+              </div>
+              <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">${isCorrect ? quote : 'نگران نباشید، پیشرفت شما محفوظ ماند.'}</p>
+              <button type="button" class="btn btn-primary btn-sm" id="playAgainBtn">چالش بعدی در همین دسته</button>
+            </div>
+          `;
+          body.querySelector('#playAgainBtn').addEventListener('click', () => startPracticeGame(catKey, arenaEl));
+        });
+        arenaEl.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* ------------------------------------------------------------------------
+         صفحه ۵: پیشرفت، دستاوردها، تاریخچه و گزارش‌گیری (Progress & Reports)
+         ------------------------------------------------------------------------ */
+      let historyFilterCat = 'all';
+      let historyFilterResult = 'all';
+      let historySortOrder = 'newest';
+
+      function renderProgressPage(container) {
+        // دستاوردها
+        const achCard = document.createElement('section');
+        achCard.className = 'card';
+        achCard.innerHTML = `<h2 class="card-title" style="margin-bottom:12px;">نشان‌ها و دستاوردهای شما</h2><div class="grid-3" id="achGrid"></div>`;
+        const achGrid = achCard.querySelector('#achGrid');
+
+        ACHIEVEMENTS.forEach(a => {
+          const unlocked = a.check(AppState);
+          const box = document.createElement('div');
+          box.style.padding = '12px';
+          box.style.borderRadius = '14px';
+          box.style.background = unlocked ? 'var(--primary-soft)' : 'var(--bg-elevated)';
+          box.style.border = unlocked ? '1.5px solid var(--primary-dark)' : '1px solid var(--border-color)';
+          box.style.opacity = unlocked ? '1' : '0.65';
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="font-size:13px;">${a.title}</strong>
+              <span class="badge ${unlocked ? 'badge-success' : 'badge-warning'}">${unlocked ? 'آزادشده' : 'قفل'}</span>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted);">${a.desc}</p>
+          `;
+          achGrid.appendChild(box);
+        });
+        container.appendChild(achCard);
+
+        // گزارش‌گیری و خروجی‌ها (چاپ / PDF / CSV)
+        const reportCard = document.createElement('section');
+        reportCard.className = 'card';
+        const avgTime = AppState.history.length > 0
+          ? Math.round(AppState.history.reduce((s, h) => s + h.durationSec, 0) / AppState.history.length)
+          : 0;
+
+        reportCard.innerHTML = `
+          <div class="card-header">
+            <h2 class="card-title">گزارش جامع عملکرد و خروجی</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+              <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">خروجی CSV</button>
+              <button type="button" class="btn btn-primary btn-sm" id="printReportBtn">چاپ / ذخیره PDF</button>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div style="background:var(--bg-elevated); padding:10px; border-radius:12px;">
+              <span style="font-size:12px; color:var(--text-muted);">کل تلاش‌ها</span>
+              <div style="font-size:18px; font-weight:700;">${toFaNum(AppState.stats.totalAttempts)}</div>
+            </div>
+            <div style="background:var(--bg-elevated); padding:10px; border-radius:12px;">
+              <span style="font-size:12px; color:var(--text-muted);">درصد پاسخ درست</span>
+              <div style="font-size:18px; font-weight:700;">${toFaNum(getAccuracyPercent())}٪</div>
+            </div>
+            <div style="background:var(--bg-elevated); padding:10px; border-radius:12px;">
+              <span style="font-size:12px; color:var(--text-muted);">میانگین زمان پاسخ</span>
+              <div style="font-size:18px; font-weight:700;">${toFaNum(avgTime)} ثانیه</div>
+            </div>
+          </div>
+
+          <div class="grid-3 no-print" style="margin-bottom:14px;">
+            <select id="histCatFilter" class="form-control" aria-label="فیلتر نوع بازی">
+              <option value="all">همه دسته‌های بازی</option>
+              ${Object.entries(GameEngine.categories).map(([k, v]) => `<option value="${k}" ${historyFilterCat === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+            <select id="histResFilter" class="form-control" aria-label="فیلتر نتیجه">
+              <option value="all" ${historyFilterResult === 'all' ? 'selected' : ''}>همه نتایج</option>
+              <option value="correct" ${historyFilterResult === 'correct' ? 'selected' : ''}>فقط پاسخ‌های درست</option>
+              <option value="wrong" ${historyFilterResult === 'wrong' ? 'selected' : ''}>فقط پاسخ‌های نادرست</option>
+            </select>
+            <select id="histSortSelect" class="form-control" aria-label="مرتب‌سازی تاریخچه">
+              <option value="newest" ${historySortOrder === 'newest' ? 'selected' : ''}>مرتب‌سازی: جدیدترین</option>
+              <option value="oldest" ${historySortOrder === 'oldest' ? 'selected' : ''}>مرتب‌سازی: قدیمی‌ترین</option>
+              <option value="score" ${historySortOrder === 'score' ? 'selected' : ''}>مرتب‌سازی: بیشترین امتیاز</option>
+            </select>
+          </div>
+          <div id="historyListContainer"></div>
+        `;
+        container.appendChild(reportCard);
+
+        let list = [...AppState.history];
+        if (historyFilterCat !== 'all') list = list.filter(h => h.category === historyFilterCat);
+        if (historyFilterResult === 'correct') list = list.filter(h => h.correct);
+        if (historyFilterResult === 'wrong') list = list.filter(h => !h.correct);
+
+        if (historySortOrder === 'oldest') list.reverse();
+        if (historySortOrder === 'score') list.sort((a, b) => b.scoreEarned - a.scoreEarned);
+
+        const histContainer = reportCard.querySelector('#historyListContainer');
+        if (list.length === 0) {
+          histContainer.innerHTML = `<div class="empty-state">هنوز رکوردی با این فیلتر در تاریخچه ثبت نشده است.</div>`;
+        } else {
+          list.slice(0, 30).forEach(h => {
+            const jal = toJalali(h.dateISO);
+            const row = document.createElement('div');
+            row.style.display = 'flex';
+            row.style.justifyContent = 'space-between';
+            row.style.alignItems = 'center';
+            row.style.padding = '10px 12px';
+            row.style.borderBottom = '1px solid var(--border-color)';
+            row.style.gap = '8px';
+            row.innerHTML = `
+              <div>
+                <strong style="font-size:13px;">${GameEngine.categories[h.category] || h.category}</strong>
+                ${h.isAlarm ? '<span class="badge badge-accent">زنگ بیدارباش</span>' : ''}
+                <div style="font-size:11px; color:var(--text-muted);">${jal.short} | زمان: ${toFaNum(h.durationSec)} ثانیه</div>
+              </div>
+              <div style="text-align:left;">
+                <span class="badge ${h.correct ? 'badge-success' : 'badge-danger'}">
+                  ${h.correct ? `+${toFaNum(h.scoreEarned)} امتیاز` : 'ناموفق'}
+                </span>
+              </div>
+            `;
+            histContainer.appendChild(row);
+          });
+        }
+
+        document.getElementById('histCatFilter').addEventListener('change', e => { historyFilterCat = e.target.value; renderCurrentPage(); });
+        document.getElementById('histResFilter').addEventListener('change', e => { historyFilterResult = e.target.value; renderCurrentPage(); });
+        document.getElementById('histSortSelect').addEventListener('change', e => { historySortOrder = e.target.value; renderCurrentPage(); });
+        document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+        document.getElementById('exportCsvBtn').addEventListener('click', exportHistoryCSV);
+      }
+
+      function exportHistoryCSV() {
+        const headers = ['تاریخ شمسی', 'نوع بازی', 'نوع فعالیت', 'نتیجه', 'امتیاز', 'سکه', 'زمان (ثانیه)'];
+        const rows = AppState.history.map(h => [
+          toJalali(h.dateISO).short,
+          GameEngine.categories[h.category] || h.category,
+          h.isAlarm ? 'زنگ بیدارباش' : 'تمرین آزاد',
+          h.correct ? 'صحیح' : 'نادرست',
+          h.scoreEarned,
+          h.coinsEarned,
+          h.durationSec
+        ]);
+        const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `brain-tick-report-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('فایل گزارش CSV با پشتیبانی کامل فارسی دانلود شد.', 'success');
+      }
+
+      /* ------------------------------------------------------------------------
+         صفحه ۶: تنظیمات، پشتیبان‌گیری JSON و بازنشانی (Settings)
+         ------------------------------------------------------------------------ */
+      function renderSettingsPage(container) {
+        const card = document.createElement('section');
+        card.className = 'card';
+        card.innerHTML = `
+          <h2 class="card-title" style="margin-bottom:14px;">تنظیمات برنامه Brain Tick</h2>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border-color);">
+            <div>
+              <strong>صدای زنگ و جلوه‌های صوتی</strong>
+              <div style="font-size:12px; color:var(--text-muted);">پخش ملودی بیدارباش و صدای بازخورد بازی‌ها</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setSoundChk" ${AppState.settings.soundEnabled ? 'checked' : ''}>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border-color);">
+            <div>
+              <strong>اعلان‌های مرورگر (Notifications)</strong>
+              <div style="font-size:12px; color:var(--text-muted);">نمایش یادآور بیدارباش در سیستم</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="reqNotifBtn">درخواست مجوز اعلان</button>
+          </div>
+
+          <div style="padding:14px 0; border-bottom:1px solid var(--border-color);">
+            <strong style="display:block; margin-bottom:8px;">پشتیبان‌گیری و بازیابی اطلاعات (JSON)</strong>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">دانلود فایل پشتیبان JSON</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                <span>بازیابی از فایل JSON</span>
+                <input type="file" id="importJsonInput" accept=".json" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <div style="padding:14px 0; border-bottom:1px solid var(--border-color);">
+            <strong style="display:block; margin-bottom:6px;">محدودیت فنی زنگ در نسخه وب (PWA)</strong>
+            <p style="font-size:12px; color:var(--text-muted);">
+              در محیط مرورگر، اجرای زنگ دقیق در پس‌زمینه هنگام بسته بودن کامل مرورگر توسط سیستم‌عامل محدود می‌شود. برای اطمینان حداکثری، صفحه برنامه را باز نگه دارید.
+            </p>
+          </div>
+
+          <div style="padding-top:14px;">
+            <button type="button" class="btn btn-danger btn-sm" id="resetAllDataBtn">بازنشانی کامل اطلاعات برنامه</button>
+          </div>
+        `;
+        container.appendChild(card);
+
+        document.getElementById('setSoundChk').addEventListener('change', async (e) => {
+          AppState.settings.soundEnabled = e.target.checked;
+          await StorageDB.saveState(AppState);
+          showToast('تنظیمات صدا ذخیره شد.', 'info');
+        });
+
+        document.getElementById('reqNotifBtn').addEventListener('click', async () => {
+          if (!('Notification' in window)) {
+            showToast('مرورگر شما از اعلان‌ها پشتیبانی نمی‌کند.', 'warning');
+            return;
+          }
+          const perm = await Notification.requestPermission();
+          AppState.settings.notificationsEnabled = (perm === 'granted');
+          await StorageDB.saveState(AppState);
+          showToast(perm === 'granted' ? 'مجوز اعلان با موفقیت فعال شد.' : 'دسترسی اعلان رد شد.', perm === 'granted' ? 'success' : 'warning');
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(AppState, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `brain-tick-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('فایل پشتیبان JSON ذخیره شد.', 'success');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (!parsed || !parsed.pet || !parsed.stats || !Array.isArray(parsed.alarms)) {
+                throw new Error('ساختار فایل نامعتبر است');
+              }
+              AppState = { ...DEFAULT_STATE, ...parsed };
+              await StorageDB.saveState(AppState);
+              updateHeaderStats();
+              showToast('اطلاعات با موفقیت بازیابی شد!', 'success');
+              renderCurrentPage();
+            } catch (err) {
+              showToast('خطا: فایل پشتیبان JSON معتبر نیست.', 'danger');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('resetAllDataBtn').addEventListener('click', async () => {
+          const ok = await askConfirm('بازنشانی کامل برنامه', 'تمام امتیازها، زنگ‌ها، تاریخچه و حیوان خانگی حذف می‌شوند و برنامه به حالت اولیه بازمی‌گردد. ادامه می‌دهید؟');
+          if (ok) {
+            await StorageDB.clearAll();
+            AppState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            updateHeaderStats();
+            openOnboarding();
+          }
+        });
+      }
+
+      /* ========================================================================
+         ۱۰. مودال خوش‌آمدگویی (Onboarding) و فرم افزودن/ویرایش زنگ
+         ======================================================================== */
+      let selectedOnboardingPet = 'cat';
+      let selectedOnboardingColor = '#B9DDF5';
+
+      function openOnboarding() {
+        const modal = document.getElementById('onboardingModal');
+        modal.classList.remove('hidden');
+
+        const petGrid = document.getElementById('obPetGrid');
+        petGrid.innerHTML = '';
+        PET_SPECIES.forEach(sp => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pet-choice-card ${sp.id === selectedOnboardingPet ? 'selected' : ''}`;
+          btn.setAttribute('role', 'radio');
+          btn.setAttribute('aria-checked', String(sp.id === selectedOnboardingPet));
+          btn.innerHTML = `
+            <div style="width:52px; height:52px; margin-bottom:4px;">${renderPetSVG(sp.id, { bgColor: selectedOnboardingColor })}</div>
+            <span style="font-size:11px; font-weight:700;">${sp.name}</span>
+          `;
+          btn.addEventListener('click', () => {
+            selectedOnboardingPet = sp.id;
+            openOnboarding();
+          });
+          petGrid.appendChild(btn);
+        });
+
+        const colorGrid = document.getElementById('obColorGrid');
+        colorGrid.innerHTML = '';
+        PASTEL_COLORS.forEach(c => {
+          const cBtn = document.createElement('button');
+          cBtn.type = 'button';
+          cBtn.className = 'btn btn-sm';
+          cBtn.style.background = c.hex;
+          cBtn.style.color = '#1E293B';
+          cBtn.style.border = selectedOnboardingColor === c.hex ? '2px solid #1E293B' : '1px solid transparent';
+          cBtn.textContent = c.name;
+          cBtn.addEventListener('click', () => {
+            selectedOnboardingColor = c.hex;
+            openOnboarding();
+          });
+          colorGrid.appendChild(cBtn);
+        });
+      }
+
+      document.getElementById('onboardingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const userName = document.getElementById('obUserName').value.trim();
+        const petName = document.getElementById('obPetName').value.trim();
+        const firstAlarmTime = document.getElementById('obFirstAlarm').value;
+        const nameErr = document.getElementById('obNameError');
+
+        if (petName.length < 2 || petName.length > 15) {
+          nameErr.textContent = 'لطفاً نامی بین ۲ تا ۱۵ حرف برای حیوان خانگی خود وارد کنید.';
+          nameErr.classList.remove('hidden');
+          document.getElementById('obPetName').classList.add('invalid');
+          return;
+        }
+        nameErr.classList.add('hidden');
+        document.getElementById('obPetName').classList.remove('invalid');
+
+        AppState.onboarded = true;
+        AppState.user.name = userName;
+        AppState.pet.speciesId = selectedOnboardingPet;
+        AppState.pet.name = petName;
+        AppState.pet.bgColor = selectedOnboardingColor;
+
+        if (firstAlarmTime) {
+          AppState.alarms.push({
+            id: 'al_' + Date.now(),
+            time: firstAlarmTime,
+            title: 'بیدارباش صبحگاهی',
+            days: ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'],
+            difficulty: 'medium',
+            category: 'random',
+            enabled: true
+          });
+        }
+
+        await StorageDB.saveState(AppState);
+        document.getElementById('onboardingModal').classList.add('hidden');
+        updateHeaderStats();
+        renderCurrentPage();
+        showToast(`خوش آمدید! ${petName} آماده همراهی با شماست.`, 'success');
+      });
+
+      // مدیریت مودال زنگ بیدارباش
+      const WEEK_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+      let modalSelectedDays = [];
+
+      function openAlarmModal(alarmToEdit = null) {
+        const modal = document.getElementById('alarmModal');
+        document.getElementById('alarmModalTitle').textContent = alarmToEdit ? 'ویرایش زنگ بیدارباش' : 'افزودن زنگ جدید';
+        document.getElementById('alarmEditId').value = alarmToEdit ? alarmToEdit.id : '';
+        document.getElementById('alarmTimeInput').value = alarmToEdit ? alarmToEdit.time : '07:00';
+        document.getElementById('alarmTitleInput').value = alarmToEdit ? alarmToEdit.title : '';
+        document.getElementById('alarmDifficultySelect').value = alarmToEdit ? alarmToEdit.difficulty : 'medium';
+        document.getElementById('alarmCategorySelect').value = alarmToEdit ? alarmToEdit.category : 'random';
+        modalSelectedDays = alarmToEdit ? [...alarmToEdit.days] : ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه'];
+
+        const daysWrap = document.getElementById('alarmDaysSelector');
+        daysWrap.innerHTML = '';
+        WEEK_DAYS.forEach(d => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `day-chip ${modalSelectedDays.includes(d) ? 'selected' : ''}`;
+          btn.textContent = d;
+          btn.addEventListener('click', () => {
+            if (modalSelectedDays.includes(d)) {
+              modalSelectedDays = modalSelectedDays.filter(x => x !== d);
+              btn.classList.remove('selected');
+            } else {
+              modalSelectedDays.push(d);
+              btn.classList.add('selected');
+            }
+          });
+          daysWrap.appendChild(btn);
+        });
+
+        modal.classList.remove('hidden');
+      }
+
+      function closeAlarmModal() {
+        document.getElementById('alarmModal').classList.add('hidden');
+      }
+
+      document.getElementById('closeAlarmModalBtn').addEventListener('click', closeAlarmModal);
+      document.getElementById('cancelAlarmModalBtn').addEventListener('click', closeAlarmModal);
+
+      document.getElementById('alarmForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const timeVal = document.getElementById('alarmTimeInput').value;
+        const titleVal = document.getElementById('alarmTitleInput').value.trim() || 'زنگ بیدارباش';
+        const diffVal = document.getElementById('alarmDifficultySelect').value;
+        const catVal = document.getElementById('alarmCategorySelect').value;
+        const editId = document.getElementById('alarmEditId').value;
+
+        if (!timeVal) {
+          const err = document.getElementById('alarmTimeError');
+          err.textContent = 'لطفاً ساعت زنگ را انتخاب کنید.';
+          err.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('alarmTimeError').classList.add('hidden');
+
+        if (editId) {
+          const existing = AppState.alarms.find(a => a.id === editId);
+          if (existing) {
+            existing.time = timeVal;
+            existing.title = titleVal;
+            existing.days = [...modalSelectedDays];
+            existing.difficulty = diffVal;
+            existing.category = catVal;
+          }
+        } else {
+          AppState.alarms.push({
+            id: 'al_' + Date.now(),
+            time: timeVal,
+            title: titleVal,
+            days: [...modalSelectedDays],
+            difficulty: diffVal,
+            category: catVal,
+            enabled: true
+          });
+        }
+
+        await StorageDB.saveState(AppState);
+        closeAlarmModal();
+        showToast(editId ? 'زنگ ویرایش شد.' : 'زنگ جدید ذخیره شد.', 'success');
+        renderCurrentPage();
+      });
+
+      /* ========================================================================
+         ۱۱. اجرای زنگ فعال تمام‌صفحه (غیرقابل بستن بدون پاسخ صحیح)
+         ======================================================================== */
+      function triggerAlarmRing(alarmObj) {
+        if (activeRingingAlarm) return;
+        activeRingingAlarm = alarmObj;
+
+        const overlay = document.getElementById('ringingOverlay');
+        overlay.classList.remove('hidden');
+        document.getElementById('ringingClockDisplay').textContent = toFaNum(alarmObj.time);
+        document.getElementById('ringingAlarmTitle').textContent = alarmObj.title;
+        document.getElementById('ringingFeedback').textContent = '';
+
+        SoundEngine.startAlarmLoop();
+
+        if (AppState.settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification('Brain Tick | زنگ بیدارباش', { body: `${alarmObj.title} — چالش ذهنی را حل کنید!` });
+          } catch (e) {}
+        }
+
+        const loadNextAlarmChallenge = () => {
+          const challenge = GameEngine.generateChallenge(alarmObj.category, alarmObj.difficulty);
+          document.getElementById('ringingCategoryBadge').textContent = challenge.categoryTitle;
+          document.getElementById('ringingPetMini').innerHTML = renderPetSVG(AppState.pet.speciesId, {
+            mood: AppState.pet.mood,
+            bgColor: AppState.pet.bgColor,
+            equipped: AppState.pet.equipped
+          });
+
+          const gameContainer = document.getElementById('ringingGameContainer');
+          renderInteractiveChallenge(gameContainer, challenge, async (isCorrect, durationSec) => {
+            const reward = await recordChallengeOutcome({
+              category: challenge.category,
+              difficulty: alarmObj.difficulty,
+              isAlarm: true,
+              correct: isCorrect,
+              durationSec
+            });
+
+            const feedbackEl = document.getElementById('ringingFeedback');
+            if (isCorrect) {
+              // فقط پاسخ صحیح زنگ را متوقف می‌کند
+              SoundEngine.stopAlarmLoop();
+              activeRingingAlarm = null;
+              overlay.classList.add('hidden');
+              const quote = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+              showToast(`آفرین! زنگ خاموش شد (+${toFaNum(reward.scoreEarned)} امتیاز). ${quote}`, 'success');
+              renderCurrentPage();
+            } else {
+              // پاسخ اشتباه زنگ را متوقف نمی‌کند و چالش جدیدی نمایش می‌دهد
+              feedbackEl.style.color = 'var(--danger)';
+              feedbackEl.textContent = 'پاسخ اشتباه بود! زنگ همچنان فعال است؛ سؤال جدید را حل کنید:';
+              document.getElementById('ringingPetStatus').textContent = `${AppState.pet.name} منتظر پاسخ درست است!`;
+              setTimeout(loadNextAlarmChallenge, 900);
+            }
+          });
+        };
+
+        loadNextAlarmChallenge();
+      }
+
+      // بررسی مداوم ساعت سیستم برای زنگ‌های تنظیم‌شده
+      function startClockTicker() {
+        setInterval(() => {
+          const now = new Date();
+          const hhmm = now.toTimeString().slice(0, 5);
+          const liveClock = document.getElementById('liveHomeClock');
+          if (liveClock) liveClock.textContent = toFaNum(hhmm);
+
+          if (now.getSeconds() === 0 && lastTriggeredMinute !== hhmm) {
+            lastTriggeredMinute = hhmm;
+            const jalaliDay = toJalali(now).weekDay;
+            const matched = AppState.alarms.find(al => {
+              if (!al.enabled || al.time !== hhmm) return false;
+              if (!al.days || al.days.length === 0) return true;
+              return al.days.includes(jalaliDay);
+            });
+            if (matched) {
+              triggerAlarmRing(matched);
+            }
+          }
+        }, 1000);
+      }
+
+      /* ========================================================================
+         ۱۲. راه‌اندازی اولیه برنامه (Initialization)
+         ======================================================================== */
+      async function initApp() {
+        // درج لوگوی برند در هدر، سایدبار و خوش‌آمدگویی
+        const logoSVG = getBrandLogoSVG();
+        document.getElementById('headerLogo').innerHTML = logoSVG;
+        document.getElementById('sidebarLogo').innerHTML = logoSVG;
+        document.getElementById('onboardLogo').innerHTML = logoSVG;
+
+        await StorageDB.init();
+        const saved = await StorageDB.loadState();
+        if (saved) {
+          AppState = {
+            ...DEFAULT_STATE,
+            ...saved,
+            user: { ...DEFAULT_STATE.user, ...(saved.user || {}) },
+            pet: { ...DEFAULT_STATE.pet, ...(saved.pet || {}) },
+            stats: { ...DEFAULT_STATE.stats, ...(saved.stats || {}) },
+            settings: { ...DEFAULT_STATE.settings, ...(saved.settings || {}) }
+          };
+        }
+
+        // اتصال دکمه‌های ناوبری موبایل و دسکتاپ
+        document.querySelectorAll('[data-route]').forEach(btn => {
+          btn.addEventListener('click', () => navigateTo(btn.dataset.route));
+        });
+
+        document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => navigateTo('settings'));
+
+        // تغییر حالت روشن و تاریک
+        document.getElementById('themeToggleBtn').addEventListener('click', async () => {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('braintick_v1_theme', next);
+          AppState.settings.theme = next;
+          await StorageDB.saveState(AppState);
+          if (currentRoute === 'home') drawWeeklyChart();
+        });
+
+        window.addEventListener('resize', () => {
+          if (currentRoute === 'home') drawWeeklyChart();
+        });
+
+        updateHeaderStats();
+
+        if (!AppState.onboarded) {
+          openOnboarding();
+        }
+        renderCurrentPage();
+        startClockTicker();
+      }
+
+      window.addEventListener('DOMContentLoaded', initApp);
+    })();
+  </script>
+  
+<!-- PWA Service Worker Registration -->
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js", {
+        scope: "./"
+      })
+      .then((registration) => {
+        console.log("Brain Tick PWA is ready:", registration.scope);
+      })
+      .catch((error) => {
+        console.error("Service Worker registration failed:", error);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
